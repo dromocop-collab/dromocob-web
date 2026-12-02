@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruut Bisiklet — Yeni Bir Maceraya Hazır mısın?</title>
+<meta name="description" content="Ruut Bisiklet: dağ, şehir, katlanır ve çocuk bisikletleri. 7 jant boyu, Shimano donanım, Türkiye genelinde bayi ve servis ağı.">
+<meta name="theme-color" content="#0d0f0c">
+<link rel="icon" href="img/site/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+<!-- ÖN YÜKLEYİCİ -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__mark"><span class="loader__fill"></span></div>
+  <div class="loader__meta">
+    <span class="mono">RAKIM</span>
+    <span class="loader__num mono"><b id="loaderNum">0</b> m</span>
+  </div>
+</div>
+
+<!-- İMLEÇ -->
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+
+<!-- ÜST MENÜ -->
+<header class="nav" id="nav">
+  <a href="#top" class="nav__logo" aria-label="Ruut Bisiklet ana sayfa"><img src="img/site/logo-beyaz.png" alt="Ruut Bisiklet" width="116" height="20"></a>
+  <nav class="nav__links" aria-label="Ana menü">
+    <a href="#seriler">Seriler</a>
+    <a href="#anatomi">Donanım</a>
+    <a href="#bulucu">Bisiklet Bulucu</a>
+    <a href="#modeller">Modeller</a>
+    <a href="#bayiler">Bayiler</a>
+    <a href="#aksesuar">Aksesuar</a>
+  </nav>
+  <a class="nav__cta magnetic" href="#bayi-ol"><span>Bayi Ol</span></a>
+  <button class="nav__burger" id="burger" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span></button>
+</header>
+<div class="menu" id="menu">
+  <a href="#seriler">Seriler</a><a href="#anatomi">Donanım</a><a href="#bulucu">Bisiklet Bulucu</a><a href="#modeller">Modeller</a><a href="#bayiler">Bayiler</a><a href="#aksesuar">Aksesuar</a><a href="#bayi-ol">Bayi Ol</a>
+</div>
+
+<!-- KİLOMETRE SAYACI -->
+<div class="odo" id="odo" aria-hidden="true">
+  <svg viewBox="0 0 60 60" class="odo__ring"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="26" class="odo__prog" id="odoProg"/></svg>
+  <div class="odo__txt"><b id="odoSpeed" class="mono">0</b><span class="mono">km/sa</span></div>
+</div>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero__media"><img src="img/site/slider-3.jpg" alt="Ruut dağ bisikleti ile tozlu parkurda yarışan sürücü" id="heroImg"></div>
+  <div class="hero__shade"></div>
+  <div class="hero__grain"></div>
+  <div class="hero__inner">
+    <p class="eyebrow mono hero__eyebrow"><span class="dot"></span> 2026 Koleksiyonu · 37 model · 7 jant boyu</p>
+    <h1 class="hero__title" id="heroTitle">
+      <span class="line"><span class="split">Yeni bir</span></span>
+      <span class="line"><span class="split">maceraya</span></span>
+      <span class="line"><span class="split accent">hazır mısın?</span></span>
+    </h1>
+    <div class="hero__foot">
+      <p class="hero__lede">Dağ patikasından şehir trafiğine, ilk pedaldan zirveye. Shimano donanımlı Ruut bisikletleri Türkiye genelinde <b data-count="bayiIl">29</b> ildeki bayilerde.</p>
+      <div class="hero__btns">
+        <a href="#bulucu" class="btn btn--lime magnetic"><span>Bana uygun bisikleti bul</span><i>→</i></a>
+        <a href="#modeller" class="btn btn--ghost magnetic"><span>Tüm modeller</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="hero__profile">
+    <svg viewBox="0 0 1600 160" preserveAspectRatio="none" class="profile">
+      <defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c8f135" stop-opacity=".28"/><stop offset="1" stop-color="#c8f135" stop-opacity="0"/></linearGradient>
+        <clipPath id="pclip"><rect id="pclipRect" x="0" y="0" width="0" height="160"/></clipPath></defs>
+      <g clip-path="url(#pclip)">
+      <path class="profile__area" d="M0,140 C80,130 120,118 180,120 C260,124 300,70 380,64 C450,58 470,96 540,100 C620,104 650,40 740,28 C820,18 850,74 930,82 C1010,90 1040,52 1120,46 C1210,40 1240,104 1320,110 C1400,116 1460,84 1520,90 L1600,96 L1600,160 L0,160 Z" fill="url(#pg)"/>
+      <path class="profile__line" id="profileLine" d="M0,140 C80,130 120,118 180,120 C260,124 300,70 380,64 C450,58 470,96 540,100 C620,104 650,40 740,28 C820,18 850,74 930,82 C1010,90 1040,52 1120,46 C1210,40 1240,104 1320,110 C1400,116 1460,84 1520,90 L1600,96"/>
+      </g>
+    </svg>
+    <span class="profile__dot" id="profileRider"></span>
+    <div class="profile__labels mono"><span>0 km</span><span>Tırmanış 1.240 m</span><span>Zirve</span><span>42 km</span></div>
+  </div>
+  <a href="#seriler" class="scroll-hint mono" aria-label="Aşağı kaydır"><span>Kaydır</span><i></i></a>
+</section>
+
+<!-- KAYAN BANT -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track" id="marquee">
+    <span>Dağ</span><em>✦</em><span>Şehir</span><em>✦</em><span>Katlanır</span><em>✦</em><span>Çocuk</span><em>✦</em><span>Shimano</span><em>✦</em><span>Hidrolik disk</span><em>✦</em><span>16″ → 29″</span><em>✦</em>
+    <span>Dağ</span><em>✦</em><span>Şehir</span><em>✦</em><span>Katlanır</span><em>✦</em><span>Çocuk</span><em>✦</em><span>Shimano</span><em>✦</em><span>Hidrolik disk</span><em>✦</em><span>16″ → 29″</span><em>✦</em>
+  </div>
+</div>
+
+<!-- SERİLER (yatay kaydırma) -->
+<section class="series" id="seriler">
+  <div class="series__pin">
+    <div class="series__head">
+      <p class="eyebrow mono">01 — Seriler</p>
+      <h2 class="h2">Her yol için<br>bir Ruut.</h2>
+      <div class="series__bar"><span id="seriesBar"></span></div>
+    </div>
+    <div class="series__track" id="seriesTrack"><!-- app.js doldurur --></div>
+  </div>
+</section>
+
+<!-- ANATOMİ -->
+<section class="anatomy" id="anatomi">
+  <div class="anatomy__pin">
+    <div class="anatomy__copy">
+      <p class="eyebrow mono">02 — Donanım</p>
+      <h2 class="h2">Çizgiden<br>patikaya.</h2>
+      <p class="anatomy__lede">Kaydırdıkça bisiklet kurulsun. Her Ruut'un içinde ne olduğunu parça parça gör.</p>
+      <ol class="anatomy__steps" id="anaSteps">
+        <li data-i="0"><b>Alüminyum kadro</b><span>Hafif, paslanmayan gövde. Çocuk serisinden 29″ dağ bisikletine kadar.</span></li>
+        <li data-i="1"><b>Shimano aktarma</b><span>Tourney'den Altus ve CUES'a: 7'den 24 vitese.</span></li>
+        <li data-i="2"><b>Hidrolik disk fren</b><span>HD modellerde Shimano MT200. MD modellerde mekanik disk.</span></li>
+        <li data-i="3"><b>Kilitli maşa</b><span>Aventure ve Passion'da Suntour XCM, gidondan kilitlenir.</span></li>
+        <li data-i="4"><b>Çift kat jant</b><span>Çift kat alüminyum jant, 16″'dan 29″'a yedi farklı boy.</span></li>
+      </ol>
+    </div>
+    <div class="anatomy__art">
+      <svg viewBox="0 0 1000 620" class="bike" id="bikeSvg" aria-label="Ruut dağ bisikleti çizimi">
+        <g class="bike__wheel" id="wheelR">
+          <circle cx="250" cy="430" r="150" class="ln tire"/>
+          <circle cx="250" cy="430" r="134" class="ln rim"/>
+          <g class="spokes" id="spokesR"></g>
+          <circle cx="250" cy="430" r="12" class="ln"/>
+          <circle cx="250" cy="430" r="34" class="ln thin"/>
+        </g>
+        <g class="bike__wheel" id="wheelF">
+          <circle cx="770" cy="430" r="150" class="ln tire"/>
+          <circle cx="770" cy="430" r="134" class="ln rim"/>
+          <g class="spokes" id="spokesF"></g>
+          <circle cx="770" cy="430" r="12" class="ln"/>
+          <circle cx="770" cy="430" r="32" class="ln disc"/>
+        </g>
+        <path class="ln frame" d="M425,205 L690,196 L708,262 L480,438 Z"/>
+        <path class="ln frame" d="M425,205 L480,438"/>
+        <path class="ln frame" d="M430,222 L250,430 L480,438"/>
+        <path class="ln fork" d="M700,236 L716,300 Q740,370 770,430"/>
+        <path class="ln" d="M716,300 L724,330"/>
+        <path class="ln" d="M690,196 L684,160 L700,150"/>
+        <path class="ln bar" d="M660,152 Q700,140 752,150"/>
+        <path class="ln" d="M425,205 L410,150"/>
+        <path class="ln saddle" d="M360,146 Q410,132 462,142 Q420,154 360,146 Z"/>
+        <circle cx="480" cy="438" r="40" class="ln"/>
+        <circle cx="480" cy="438" r="30" class="ln thin"/>
+        <path class="ln" d="M480,438 L512,492 M498,494 L528,490"/>
+        <path class="ln chain" d="M480,398 L250,412 M480,478 L250,448"/>
+        <path class="ln thin" d="M250,430 L236,470 L262,486"/>
+        <path class="ln thin" d="M740,168 Q720,250 714,300 M650,160 Q560,200 470,212"/>
+        <g class="callouts" id="callouts">
+          <g class="co" data-i="0"><circle cx="560" cy="300" r="7"/><path d="M560,300 L600,250 L720,250"/><text x="600" y="240">ALÜMİNYUM KADRO</text></g>
+          <g class="co" data-i="1"><circle cx="250" cy="452" r="7"/><path d="M250,452 L170,560 L60,560"/><text x="60" y="550">SHIMANO VİTES</text></g>
+          <g class="co" data-i="2"><circle cx="770" cy="430" r="7"/><path d="M770,430 L860,330 L960,330"/><text x="840" y="320">MT200 HD</text></g>
+          <g class="co" data-i="3"><circle cx="716" cy="300" r="7"/><path d="M716,300 L800,210 L940,210"/><text x="800" y="200">KİLİTLİ MAŞA</text></g>
+          <g class="co" data-i="4"><circle cx="770" cy="570" r="7"/><path d="M770,570 L840,600 L960,600"/><text x="830" y="590">ÇİFT KAT JANT</text></g>
+        </g>
+      </svg>
+      <div class="anatomy__gear mono"><span id="gearNum">01</span>/05</div>
+    </div>
+  </div>
+</section>
+
+<!-- BİSİKLET BULUCU -->
+<section class="finder" id="bulucu">
+  <div class="wrap">
+    <div class="finder__head">
+      <p class="eyebrow mono">03 — Bisiklet bulucu</p>
+      <h2 class="h2">Boyunu söyle,<br><span class="accent">jantını</span> söyleyelim.</h2>
+    </div>
+    <div class="finder__grid">
+      <form class="finder__form" id="finderForm" onsubmit="return false">
+        <label class="field">
+          <span class="field__top"><span>Boyun</span><b class="mono"><output id="fBoyOut">172</output> cm</b></span>
+          <input type="range" id="fBoy" min="95" max="200" value="172" step="1">
+          <span class="field__scale mono"><span>95</span><span>120</span><span>145</span><span>170</span><span>200</span></span>
+        </label>
+        <fieldset class="field">
+          <legend class="field__top"><span>Nerede süreceksin?</span></legend>
+          <div class="chips" id="fUse">
+            <button type="button" class="chip is-on" data-v="dag">Arazi &amp; patika</button>
+            <button type="button" class="chip" data-v="sehir">Şehir &amp; asfalt</button>
+            <button type="button" class="chip" data-v="katlanir">Toplu taşıma &amp; ev</button>
+            <button type="button" class="chip" data-v="hepsi">Fark etmez</button>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span class="field__top"><span>Bütçe üst sınırı</span><b class="mono"><output id="fButceOut">25.000</output> ₺</b></span>
+          <input type="range" id="fButce" min="6500" max="36000" value="25000" step="500">
+        </label>
+        <fieldset class="field">
+          <legend class="field__top"><span>Fren tercihi</span></legend>
+          <div class="chips" id="fFren">
+            <button type="button" class="chip is-on" data-v="hepsi">Fark etmez</button>
+            <button type="button" class="chip" data-v="disk">Disk fren şart</button>
+          </div>
+        </fieldset>
+      </form>
+      <div class="finder__out">
+        <div class="finder__gauge">
+          <svg viewBox="0 0 300 300" class="gauge" id="gauge">
+            <circle cx="150" cy="150" r="140" class="gauge__track"/>
+            <g id="gaugeWheel">
+              <circle cx="150" cy="150" r="120" class="gauge__tire" id="gTire"/>
+              <circle cx="150" cy="150" r="106" class="gauge__rim" id="gRim"/>
+              <g id="gSpokes"></g>
+              <circle cx="150" cy="150" r="9" class="gauge__hub"/>
+            </g>
+          </svg>
+          <div class="gauge__read"><b id="gInch" class="mono">27,5</b><span>″ jant önerisi</span></div>
+        </div>
+        <p class="finder__why" id="finderWhy"></p>
+        <div class="finder__results" id="finderResults"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELLER -->
+<section class="catalog" id="modeller">
+  <div class="wrap">
+    <div class="catalog__head">
+      <div>
+        <p class="eyebrow mono">04 — Modeller</p>
+        <h2 class="h2">37 model.<br>Hepsi burada.</h2>
+      </div>
+      <div class="catalog__tools">
+        <div class="search"><input type="search" id="cSearch" placeholder="Model ara: Orion, Legent, Rico…" aria-label="Model ara"></div>
+        <div class="chips" id="cCat">
+          <button class="chip is-on" data-v="hepsi">Tümü</button>
+          <button class="chip" data-v="dag">Dağ</button>
+          <button class="chip" data-v="sehir">Şehir</button>
+          <button class="chip" data-v="katlanir">Katlanır</button>
+          <button class="chip" data-v="cocuk">Çocuk</button>
+        </div>
+        <div class="chips chips--sm" id="cSize"></div>
+        <label class="sort mono">Sırala
+          <select id="cSort"><option value="onerilen">Önerilen</option><option value="artan">Fiyat ↑</option><option value="azalan">Fiyat ↓</option><option value="jant">Jant boyu</option></select>
+        </label>
+      </div>
+    </div>
+    <p class="catalog__count mono" id="cCount"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- HİKAYE -->
+<section class="story" id="hikaye">
+  <div class="story__pin">
+    <div class="story__frames">
+      <figure class="story__f" data-i="0"><img src="img/site/slider-2.jpg" alt="Ruut formalı sürücü yarış parkurunda" loading="lazy"><figcaption><span class="mono">Pist</span><b>Toz, taş, kök.<br>Ruut kaldırır.</b></figcaption></figure>
+      <figure class="story__f" data-i="1"><img src="img/site/slider-5.jpg" alt="Lunapark ışıkları önünde yan tekerli Ruut çocuk bisikleti" loading="lazy"><figcaption><span class="mono">Şehir</span><b>Akşam ışıkları,<br>bir tur daha.</b></figcaption></figure>
+      <figure class="story__f" data-i="2"><img src="img/site/slider-4.jpg" alt="Parkta çimlerin üzerinde mavi Ruut çocuk bisikleti" loading="lazy"><figcaption><span class="mono">Aile</span><b>İlk pedal,<br>ilk özgürlük.</b></figcaption></figure>
+      <figure class="story__f" data-i="3"><img src="img/site/slider-6.jpg" alt="Şimşekli gökyüzü altında Ruut elektrikli katlanır bisiklet" loading="lazy"><figcaption><span class="mono">Yakında</span><b>Elektrikli seri<br>yolda.</b></figcaption></figure>
+    </div>
+    <div class="story__dots" id="storyDots"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<!-- BAYİLER -->
+<section class="dealers" id="bayiler">
+  <div class="wrap">
+    <div class="dealers__head">
+      <div>
+        <p class="eyebrow mono">05 — Bayi &amp; servis ağı</p>
+        <h2 class="h2"><span data-count="bayi">37</span> bayi.<br><span data-count="servis">39</span> servis noktası.</h2>
+      </div>
+      <div class="dealers__tools">
+        <div class="seg" id="dMode"><button class="is-on" data-v="bayi">Bayiler</button><button data-v="servis">Servisler</button></div>
+        <button class="btn btn--lime btn--sm magnetic" id="dNear"><span>En yakın noktayı bul</span><i>◎</i></button>
+      </div>
+    </div>
+    <div class="dealers__grid">
+      <div class="map" id="map">
+        <svg id="mapSvg" viewBox="0 0 1000 440" aria-label="Türkiye haritası üzerinde Ruut bayileri"></svg>
+        <div class="map__tip" id="mapTip"></div>
+      </div>
+      <div class="dlist">
+        <input type="search" id="dSearch" placeholder="Şehir veya bayi adı" aria-label="Bayi ara">
+        <div class="dlist__items" id="dList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AKSESUAR -->
+<section class="acc" id="aksesuar">
+  <div class="wrap">
+    <p class="eyebrow mono">06 — Aksesuar</p>
+    <h2 class="h2">Sürüşü<br>tamamla.</h2>
+    <div class="acc__grid" id="accGrid"></div>
+  </div>
+</section>
+
+<!-- BAYİ OL -->
+<section class="join" id="bayi-ol">
+  <div class="join__mark" aria-hidden="true"></div>
+  <div class="wrap join__inner">
+    <p class="eyebrow mono">07 — Ruut ailesi</p>
+    <h2 class="join__title">Şehrinde<br>Ruut yok mu?<br><span class="accent">Sen ol.</span></h2>
+    <p class="join__lede">Bayi ve yetkili servis başvurularını değerlendiriyoruz. Bilgilerini bırak, bölge sorumlumuz seni arasın.</p>
+    <form class="join__form" id="joinForm">
+      <input required name="ad" placeholder="Ad soyad / firma" autocomplete="name">
+      <input required name="tel" placeholder="Telefon" inputmode="tel" autocomplete="tel">
+      <input required name="sehir" placeholder="Şehir / ilçe">
+      <div class="seg" id="joinType"><button type="button" class="is-on" data-v="Bayi">Bayi</button><button type="button" data-v="Servis">Servis</button></div>
+      <button class="btn btn--lime magnetic" type="submit"><span>WhatsApp ile gönder</span><i>→</i></button>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div>
+      <p class="eyebrow mono">İletişim</p>
+      <a class="foot__big" href="tel:+905442905544">0544 290 55 44</a>
+      <a class="foot__big" href="mailto:info@ruutbisiklet.com.tr">info@ruutbisiklet.com.tr</a>
+    </div>
+    <div class="foot__cols">
+      <div><p class="eyebrow mono">Bisikletler</p><a href="#modeller" data-cat="dag">Dağ</a><a href="#modeller" data-cat="sehir">Şehir</a><a href="#modeller" data-cat="katlanir">Katlanır</a><a href="#modeller" data-cat="cocuk">Çocuk</a></div>
+      <div><p class="eyebrow mono">Ruut</p><a href="#bayiler">Bayiler</a><a href="#bayiler">Servisler</a><a href="#bayi-ol">Bayi başvurusu</a><a href="https://www.instagram.com/ruut.turkiye/" target="_blank" rel="noopener">Instagram</a></div>
+    </div>
+  </div>
+  <div class="foot__word" aria-hidden="true"><img src="img/site/logo-word.png" alt=""></div>
+  <div class="wrap foot__legal mono"><span>© 2026 Ruut Bisiklet</span><span>Fiyatlar KDV dahil tavsiye edilen perakende satış fiyatıdır.</span></div>
+</footer>
+
+<!-- MODEL DETAY -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet__bg" data-close></div>
+  <article class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet__x" data-close aria-label="Kapat">✕</button>
+    <div class="sheet__media"><div class="sheet__img" id="sheetImg"></div><div class="sheet__thumbs" id="sheetThumbs"></div></div>
+    <div class="sheet__body" id="sheetBody"></div>
+  </article>
+</div>
+
+<!-- KARŞILAŞTIRMA -->
+<div class="tray" id="tray"><div class="tray__items" id="trayItems"></div><button class="btn btn--lime btn--sm" id="trayGo"><span>Karşılaştır</span></button><button class="tray__clear mono" id="trayClear">Temizle</button></div>
+<div class="sheet" id="compare" aria-hidden="true">
+  <div class="sheet__bg" data-close></div>
+  <article class="sheet__panel sheet__panel--wide" role="dialog" aria-modal="true" aria-label="Model karşılaştırma">
+    <button class="sheet__x" data-close aria-label="Kapat">✕</button>
+    <div class="cmp" id="cmpBody"></div>
+  </article>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="data.js"></script>
+<script src="harita.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
