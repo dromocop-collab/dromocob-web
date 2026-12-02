@@ -559,7 +559,54 @@ if (!RM) {
   });
   gsap.from('.join__title', { yPercent: 20, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.join', start: 'top 70%' } });
   gsap.fromTo('.join__mark', { rotate: -12, scale: .8 }, { rotate: 6, scale: 1.05, ease: 'none', scrollTrigger: { trigger: '.join', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.from('.foot__word img', { yPercent: 60, opacity: 0, scaleY: 1.6, transformOrigin: 'bottom', ease: 'expo.out', duration: 1.6, scrollTrigger: { trigger: '.foot__word', start: 'top 95%' } });
 }
+/* ---------- ALT BİLGİ ---------- */
+(() => {
+  const word = $('#footWord'), letters = $$('.fw > span', word);
+  // dev RUUT harflerini genişliğe sığdır
+  const fit = () => {
+    word.style.setProperty('--fwSize', '100px');
+    const pad = parseFloat(getComputedStyle(word).paddingLeft) * 2;
+    const used = letters.reduce((n, l) => n + l.parentNode.offsetWidth, 0);
+    word.style.setProperty('--fwSize', Math.floor(100 * (word.clientWidth - pad) / used * .97) + 'px');
+  };
+  document.fonts.ready.then(() => { fit(); ScrollTrigger.refresh(); });
+  addEventListener('resize', fit);
+  // sayfa ilerlemesi → yukarı düğmesi halkası; alt bilgide km sayacını gizle
+  const topProg = $('#topProg');
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => topProg.style.strokeDashoffset = 138.2 * (1 - s.progress) });
+  ScrollTrigger.create({ trigger: '#foot', start: 'top 80%', end: 'bottom top', toggleClass: { targets: '#odo', className: 'is-off' } });
+  // rota: sürücü alt bilgiye inerken yolu tamamlar
+  const path = $('#footPath'), rider = $('#footRider'), km = $('#footKm'), L = path.getTotalLength(), st = { p: 0 };
+  const place = () => {
+    const pt = path.getPointAtLength(L * st.p), r = path.ownerSVGElement.getBoundingClientRect(), box = rider.parentNode.getBoundingClientRect();
+    gsap.set(rider, { x: r.left - box.left + pt.x / 1600 * r.width, y: pt.y / 90 * r.height });
+    km.textContent = (st.p * 42.2).toFixed(1).replace('.', ',') + ' km';
+  };
+  place(); addEventListener('resize', place);
+  if (RM) return;
+  gsap.to(st, { p: 1, ease: 'none', onUpdate: place, scrollTrigger: { trigger: '.foot__route', start: 'top 95%', end: () => '+=' + Math.max(300, $('#foot').offsetHeight - 200), scrub: .8 } });
+  // başlık satırları ve rozet
+  gsap.from('.foot__head .fl > span', { yPercent: 110, rotate: 3, stagger: .12, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.foot__cta', start: 'top 80%' } });
+  gsap.from('.foot__badge', { scale: 0, rotate: -180, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.foot__cta', start: 'top 75%' } });
+  gsap.from('.foot__contact > *, .foot__cols a', { y: 40, opacity: 0, stagger: .04, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.foot__grid', start: 'top 85%' } });
+  // dev harfler kaydırmayla yükselir
+  gsap.fromTo(letters, { yPercent: 105, skewY: 8 }, { yPercent: 0, skewY: 0, ease: 'none', stagger: .12, scrollTrigger: { trigger: word, start: 'top bottom', end: 'bottom bottom', scrub: 1 } });
+  if (!FINE) return;
+  // imlece yakın harf incelir ve daralır (değişken yazı tipi ekseni)
+  const st2 = letters.map(l => ({ wd: 125, wg: 900, l }));
+  const apply = o => { o.l.style.setProperty('--wd', o.wd.toFixed(1)); o.l.style.setProperty('--wg', o.wg.toFixed(0)); };
+  const foot = $('#foot');
+  foot.addEventListener('pointermove', e => st2.forEach(o => {
+    const r = o.l.getBoundingClientRect(), d = Math.min(1, Math.abs(e.clientX - (r.left + r.width / 2)) / (innerWidth * .32));
+    const near = (1 - d) * Math.min(1, Math.max(0, 1 - (r.top - e.clientY) / 500));
+    gsap.to(o, { wd: 125 - 40 * near, wg: 900 - 520 * near, duration: .6, ease: 'power3.out', overwrite: true, onUpdate: () => apply(o) });
+  }));
+  foot.addEventListener('pointerleave', () => st2.forEach(o => gsap.to(o, { wd: 125, wg: 900, duration: 1.2, ease: 'elastic.out(1,.4)', overwrite: true, onUpdate: () => apply(o) })));
+  // rozet imlece doğru çekilir
+  const badge = $('.foot__badge'), bx = gsap.quickTo(badge, 'x', { duration: .8, ease: 'elastic.out(1,.4)' }), by = gsap.quickTo(badge, 'y', { duration: .8, ease: 'elastic.out(1,.4)' });
+  badge.addEventListener('pointermove', e => { const r = badge.getBoundingClientRect(); bx((e.clientX - r.left - r.width / 2) * .35); by((e.clientY - r.top - r.height / 2) * .35); });
+  badge.addEventListener('pointerleave', () => { bx(0); by(0); });
+})();
 addEventListener('load', () => ScrollTrigger.refresh());
 })();

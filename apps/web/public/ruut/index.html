@@ -316,20 +316,51 @@
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot__grid">
+<footer class="foot" id="foot">
+  <div class="wrap foot__cta">
     <div>
-      <p class="eyebrow mono">İletişim</p>
-      <a class="foot__big" href="tel:+905442905544">0544 290 55 44</a>
-      <a class="foot__big" href="mailto:info@ruutbisiklet.com.tr">info@ruutbisiklet.com.tr</a>
+      <p class="eyebrow mono"><span class="dot"></span> Son durak değil</p>
+      <h2 class="foot__head"><span class="fl"><span>Bir sonraki</span></span><span class="fl"><span>rotan <em>nereye?</em></span></span></h2>
     </div>
-    <div class="foot__cols">
-      <div><p class="eyebrow mono">Bisikletler</p><a href="#modeller" data-cat="dag">Dağ</a><a href="#modeller" data-cat="sehir">Şehir</a><a href="#modeller" data-cat="katlanir">Katlanır</a><a href="#modeller" data-cat="cocuk">Çocuk</a></div>
-      <div><p class="eyebrow mono">Ruut</p><a href="#bayiler">Bayiler</a><a href="#bayiler">Servisler</a><a href="#bayi-ol">Bayi başvurusu</a><a href="https://www.instagram.com/ruut.turkiye/" target="_blank" rel="noopener">Instagram</a></div>
-    </div>
+    <a href="#bayiler" class="foot__badge" data-cursor="Bul" aria-label="En yakın bayiyi bul">
+      <svg viewBox="0 0 200 200" class="foot__ring"><defs><path id="ringPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <text><textPath href="#ringPath">EN YAKIN BAYİ · EN YAKIN SERVİS · RUUT · </textPath></text></svg>
+      <span class="foot__badgeCore"><img src="img/site/logo-mark.png" alt=""></span>
+    </a>
   </div>
-  <div class="foot__word" aria-hidden="true"><img src="img/site/logo-word.png" alt=""></div>
-  <div class="wrap foot__legal mono"><span>© 2026 Ruut Bisiklet</span><span>Fiyatlar KDV dahil tavsiye edilen perakende satış fiyatıdır.</span></div>
+
+  <div class="foot__route" aria-hidden="true">
+    <svg viewBox="0 0 1600 90" preserveAspectRatio="none"><path id="footPath" d="M0,60 C120,60 160,24 260,26 C380,28 400,70 520,70 C660,70 680,18 820,20 C960,22 980,66 1120,64 C1240,62 1280,30 1380,32 C1480,34 1520,58 1600,56"/></svg>
+    <span class="foot__rider" id="footRider"></span>
+    <div class="foot__kms mono"><span>Başlangıç</span><span id="footKm">0,0 km</span><span>Bayi</span></div>
+  </div>
+
+  <div class="wrap foot__grid">
+    <div class="foot__contact">
+      <p class="eyebrow mono">İletişim</p>
+      <a class="roll" href="tel:+905442905544"><span data-t="0544 290 55 44">0544 290 55 44</span></a>
+      <a class="roll roll--sm" href="mailto:info@ruutbisiklet.com.tr"><span data-t="info@ruutbisiklet.com.tr">info@ruutbisiklet.com.tr</span></a>
+      <div class="foot__stats">
+        <div><b class="mono" data-count="bayi">37</b><span>bayi</span></div>
+        <div><b class="mono" data-count="servis">39</b><span>servis</span></div>
+        <div><b class="mono" data-count="bayiIl">29</b><span>il</span></div>
+      </div>
+    </div>
+    <nav class="foot__cols" aria-label="Alt menü">
+      <div><p class="eyebrow mono">Bisikletler</p><a href="#modeller" data-cat="dag"><i>01</i>Dağ</a><a href="#modeller" data-cat="sehir"><i>02</i>Şehir</a><a href="#modeller" data-cat="katlanir"><i>03</i>Katlanır</a><a href="#modeller" data-cat="cocuk"><i>04</i>Çocuk</a></div>
+      <div><p class="eyebrow mono">Ruut</p><a href="#bulucu"><i>→</i>Bisiklet bulucu</a><a href="#bayiler"><i>→</i>Bayiler &amp; servis</a><a href="#bayi-ol"><i>→</i>Bayi başvurusu</a><a href="https://www.instagram.com/ruut.turkiye/" target="_blank" rel="noopener"><i>↗</i>Instagram</a></div>
+    </nav>
+  </div>
+
+  <div class="foot__word" id="footWord" aria-label="Ruut">
+    <span class="fw"><span>R</span></span><span class="fw"><span>U</span></span><span class="fw"><span>U</span></span><span class="fw"><span>T</span></span>
+  </div>
+
+  <div class="wrap foot__legal mono">
+    <span><img src="img/site/logo-beyaz.png" alt="Ruut Bisiklet" width="92" height="16"> © 2026</span>
+    <span>Fiyatlar KDV dahil tavsiye edilen perakende satış fiyatıdır.</span>
+    <a href="#top" class="foot__top" aria-label="Yukarı çık"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="22" id="topProg"/></svg><b>↑</b></a>
+  </div>
 </footer>
 
 <!-- MODEL DETAY -->
