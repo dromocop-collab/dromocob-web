@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import StudioHeader from "@/components/studio/StudioHeader";
 import StudioFooter from "@/components/studio/StudioFooter";
-import "@/components/admin/ui/toast.css";
 export default function ShopLayout({ children }: { children: ReactNode }) {
   return (
     <>

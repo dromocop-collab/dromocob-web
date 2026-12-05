@@ -2,13 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
 import "@/styles/globals.css";
-import "@/components/admin/ui/toast.css";
 import ControlGate from "@/components/dromocob-control/control-gate";
 import { getSeoSettings, resolveBaseUrl } from "@/lib/getSeoSettings";
 import { getTrackingSettings } from "@/lib/trackingSettings.server";
 import CookieConsent from "@/components/CookieConsent";
 import MetaPixelRouteEvents from "@/components/meta/MetaPixelRouteEvents";
-import AnalyticsTracker from "@/components/AnalyticsTracker";
 import PublicFloatingLayer from "@/components/PublicFloatingLayer";
 import { sectors } from "@/data/studioCatalog";
 
@@ -402,10 +400,6 @@ export default async function RootLayout({
         </ControlGate>
 
         <CookieConsent />
-
-        <Suspense fallback={null}>
-          <AnalyticsTracker />
-        </Suspense>
       </body>
     </html>
   );

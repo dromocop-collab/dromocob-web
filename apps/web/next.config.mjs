@@ -48,13 +48,16 @@ const nextConfig = {
   async redirects() {
     const toHome = [
       "/shop", "/search", "/products/:path*", "/cart", "/checkout", "/checkout/:path*", "/pay/:path*",
-      "/hesabim", "/account/:path*", "/register", "/verify-email",
+      "/hesabim", "/account/:path*", "/login", "/register", "/forgot", "/reset-password", "/verify-email",
       "/rates", "/olcu-rehberi", "/hediye-danismanligi", "/sertifika-guvence", "/randevu-magaza-deneyimi", "/kargo-teslimat",
     ];
     const toTerms = ["/mesafeli-satis-sozlesmesi", "/on-bilgilendirme-formu", "/iade-ve-iptal-kosullari"];
     return [
       ...toHome.map((source) => ({ source, destination: "/", permanent: true })),
       ...toTerms.map((source) => ({ source, destination: "/kullanim-kosullari", permanent: true })),
+      // Site artık Yankare Medya panelinden yönetiliyor (Talepler, Destek, Siteler).
+      { source: "/admin", destination: "https://yankaremedya.com.tr/admin", permanent: false },
+      { source: "/admin/:path*", destination: "https://yankaremedya.com.tr/admin", permanent: false },
     ];
   },
 

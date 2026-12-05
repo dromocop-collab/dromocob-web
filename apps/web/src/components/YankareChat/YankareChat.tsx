@@ -13,7 +13,7 @@ import type { Auth, User } from "firebase/auth";
 import type { Firestore, Unsubscribe } from "firebase/firestore";
 import { Check, Loader2, Send, X } from "lucide-react";
 import { YANKARE_CHAT_NOTIFY_URL, YANKARE_CHAT_SOURCE, YANKARE_FIREBASE_CONFIG } from "@/lib/yankare";
-import launcher from "@/components/ChatWidget/ChatWidget.module.css";
+import launcher from "./YankareLauncher.module.css";
 import s from "./YankareChat.module.css";
 
 const STORAGE_KEY = "ce-yankare-chat";
