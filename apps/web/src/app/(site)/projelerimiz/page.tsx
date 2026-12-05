@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import RealPortfolioShowcase from "@/components/studio/RealPortfolioShowcase";
+import SectorShowcase from "@/components/studio/SectorShowcase";
 import { realPortfolio } from "@/data/realPortfolio";
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function ProjectsPage(){
 
   return <main>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, "\\u003c") }} />
+    <div style={{ paddingTop: 70 }}><SectorShowcase /></div>
     <RealPortfolioShowcase full />
   </main>;
 }

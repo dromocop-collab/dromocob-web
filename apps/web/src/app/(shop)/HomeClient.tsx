@@ -14,8 +14,8 @@ import { sectors, studioTemplates } from "@/data/studioCatalog";
 import styles from "./HomeClient.module.css";
 import cardStyles from "./HomeClientCards.module.css";
 import MobileAppShowcase from "@/components/studio/MobileAppShowcase";
-import RealPortfolioShowcase from "@/components/studio/RealPortfolioShowcase";
-import { realPortfolio } from "@/data/realPortfolio";
+import SectorShowcase from "@/components/studio/SectorShowcase";
+import { SHOWCASE_PROJECTS } from "@/data/sectorShowcase";
 
 const iconBySector = {
   "rent-a-car-web-sitesi": CarFront,
@@ -61,9 +61,11 @@ export default function HomeClient() {
               <select value={style} onChange={(e) => setStyle(e.target.value)}><option value="all">Tüm stiller</option>{["Lüks", "Modern", "Minimal", "Editoryal", "Kurumsal", "Fütüristik"].map((item) => <option key={item}>{item}</option>)}</select>
                           </div>
           </div>
-          <div className={styles.stats}><span><b>{realPortfolio.length}</b> canlı proje</span><span><b>{sectors.length}</b> sektör</span><span><b>7–21 gün</b> teslim</span><span><b>Fethiye</b> merkezli, Türkiye geneli</span></div>
+          <div className={styles.stats}><span><b>{SHOWCASE_PROJECTS.length}</b> canlı proje</span><span><b>{sectors.length}</b> sektör</span><span><b>7–21 gün</b> teslim</span><span><b>Fethiye</b> merkezli, Türkiye geneli</span></div>
         </div>
       </section>
+
+      <SectorShowcase />
 
       <section className={styles.section} id="sektorler">
         <header><div><span>SEKTÖRÜNÜ SEÇ</span><h2>Her iş için farklı bir dünya.</h2></div><p>Markanız hangi sektördeyse, dönüşüm sağlayan yapı ve özelliklerle oradan başlayın.</p></header>
@@ -111,8 +113,6 @@ export default function HomeClient() {
           </div>
         ) : <div className={styles.empty}><Search /><h3>Uygun tasarım bulunamadı.</h3><button onClick={() => { setQuery(""); setCategory("all"); setStyle("all"); }}>Filtreleri temizle</button></div>}
       </section>
-
-      <RealPortfolioShowcase />
 
       <MobileAppShowcase />
 
