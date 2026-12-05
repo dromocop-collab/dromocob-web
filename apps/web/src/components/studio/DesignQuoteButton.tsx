@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, Loader2, Send, Sparkles, X } from "lucide-react";
+import { sendSiteLead } from "@/lib/yankare";
 import s from "./DesignQuoteButton.module.css";
 
 type Props = {
@@ -40,23 +41,12 @@ export default function DesignQuoteButton({ brand, design, siteType, label, vari
     setSending(true);
     setError("");
     try {
-      const response = await fetch("/api/project-brief", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          siteType,
-          design,
-          features: [],
-          budget: "Görüşülecek",
-          timeline: "Görüşülecek",
-          message: form.message || `${brand} demo tasarımı için teklif talebi.`,
-          source: "demo-quick-quote",
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Talep gönderilemedi.");
-      setReference(data.reference || "DROMOCOB");
+      setReference(await sendSiteLead({
+        ...form,
+        siteType,
+        design,
+        message: form.message || `${brand} tasarımı için teklif talebi.`,
+      }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Talep gönderilemedi.");
     } finally {

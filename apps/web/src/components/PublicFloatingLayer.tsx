@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import ChatWidget from "@/components/ChatWidget/ChatWidget";
+import YankareChat from "@/components/YankareChat/YankareChat";
 import FloatingButtons from "@/components/FloatingButtons";
 import OpeningPopup from "@/components/OpeningPopup";
 
@@ -14,7 +14,7 @@ export default function PublicFloatingLayer() {
     <>
       <OpeningPopup />
       <FloatingButtons />
-      <ChatWidget loc="tr" />
+      <YankareChat />
     </>
   );
 }

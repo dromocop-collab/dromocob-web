@@ -16,6 +16,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { sendSiteLead } from "@/lib/yankare";
 import s from "./ProjectBriefModal.module.css";
 import mobileTheme from "./MobileBriefTheme.module.css";
 import brandAssets from "./BrandLogo.module.css";
@@ -131,14 +132,8 @@ export default function ProjectBriefModal({ open, onClose, mode = "website" }: P
     setSending(true);
     setError("");
     try {
-      const response = await fetch("/api/project-brief", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, projectKind: mode, source: isMobile ? "mobile-app-project-builder" : "website-project-builder" }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Talep gönderilemedi.");
-      setReference(data.reference || "CES");
+      const reference = await sendSiteLead({ ...form, siteType: [isMobile ? "Mobil uygulama" : "", form.siteType].filter(Boolean).join(" · ") });
+      setReference(reference);
       setStep(4);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Talep gönderilemedi.");
