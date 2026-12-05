@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "Çerez Politikası | Dromocob",
+  title: "Çerez Politikası",
   description:
     "Dromocob çerez politikası. Çerezlerin kullanım amaçları, üçüncü taraf araçlar ve tercih yönetimi hakkında bilgilendirme.",
   alternates: {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Hediye Danışmanlığı | Dromocob",
+  title: "Hediye Danışmanlığı",
   description:
     "Sevdiklerinize en doğru hediyeyi seçmeniz için kişisel danışmanlık hizmeti. Koleksiyon, aksesuar ve yaşam tarzı önerileri.",
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: "https://cihaterdem.com/hediye-danismanligi",
   },
   openGraph: {
-    title: "Hediye Danışmanlığı | Dromocob",
+    title: "Hediye Danışmanlığı",
     description:
       "Sevdiklerinize en doğru hediyeyi seçmeniz için kişisel danışmanlık hizmeti.",
     url: "https://cihaterdem.com/hediye-danismanligi",

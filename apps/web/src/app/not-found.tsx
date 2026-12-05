@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sayfa Bulunamadı | Dromocob",
+  title: "Sayfa Bulunamadı",
   description: "Aradığınız sayfa bulunamadı.",
   robots: { index: false, follow: false },
 };

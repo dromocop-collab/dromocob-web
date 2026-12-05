@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "Ön Bilgilendirme Formu | Dromocob",
+  title: "Ön Bilgilendirme Formu",
   description:
     "Sipariş öncesi ön bilgilendirme formu. Ürün, ödeme, teslimat ve iade süreçlerine ilişkin özet bilgilendirme.",
   alternates: {

@@ -65,8 +65,9 @@ export default function OpeningPopup() {
     if (!config.enabled || !isTargeted(config, pathname)) return;
     const today = new Date().toISOString().slice(0, 10);
     if (config.frequency === "session" && sessionStorage.getItem(storageKey)) return;
-    if (config.frequency === "daily" && localStorage.getItem(storageKey) === today) return;
-    const timer = window.setTimeout(() => setOpen(true), Math.max(0, Math.min(config.delayMs, 30000)));
+    if (config.frequency !== "session" && localStorage.getItem(storageKey) === today) return;
+    // Girişte çerez bandı ve sohbetle üst üste binmesin: en erken 25 sn sonra, günde bir kez.
+    const timer = window.setTimeout(() => setOpen(true), Math.max(25000, Math.min(config.delayMs, 60000)));
     return () => window.clearTimeout(timer);
   }, [config, pathname, storageKey]);
 
@@ -80,7 +81,7 @@ export default function OpeningPopup() {
   function dismiss() {
     if (config) {
       if (config.frequency === "session") sessionStorage.setItem(storageKey, "1");
-      if (config.frequency === "daily") localStorage.setItem(storageKey, new Date().toISOString().slice(0, 10));
+      if (config.frequency !== "session") localStorage.setItem(storageKey, new Date().toISOString().slice(0, 10));
     }
     setOpen(false);
   }

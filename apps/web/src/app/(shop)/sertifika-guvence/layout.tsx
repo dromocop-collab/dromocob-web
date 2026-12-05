@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sertifika ve Güvence | Dromocob",
+  title: "Sertifika ve Güvence",
   description:
     "Dromocob sertifika ve güvence politikası. Kalite belgeli ürünler, garanti kapsamı ve güvenli alışveriş ilkeleri.",
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: "https://cihaterdem.com/sertifika-guvence",
   },
   openGraph: {
-    title: "Sertifika ve Güvence | Dromocob",
+    title: "Sertifika ve Güvence",
     description:
       "Kalite belgeli ürünler, garanti kapsamı ve güvenli alışveriş ilkeleri.",
     url: "https://cihaterdem.com/sertifika-guvence",

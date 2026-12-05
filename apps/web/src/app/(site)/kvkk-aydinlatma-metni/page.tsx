@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "KVKK Aydınlatma Metni | Dromocob",
+  title: "KVKK Aydınlatma Metni",
   description:
     "KVKK aydınlatma metni. Kişisel verilerin korunmasına ilişkin yasal bilgilendirme.",
   alternates: {

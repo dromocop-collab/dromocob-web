@@ -251,9 +251,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/kullanim-kosullari", changeFrequency: "yearly", priority: 0.40 },
     { path: "/cerez-politikasi", changeFrequency: "yearly", priority: 0.35 },
     { path: "/kvkk-aydinlatma-metni", changeFrequency: "yearly", priority: 0.35 },
-    { path: "/iade-ve-iptal-kosullari", changeFrequency: "yearly", priority: 0.45 },
-    { path: "/mesafeli-satis-sozlesmesi", changeFrequency: "yearly", priority: 0.40 },
-    { path: "/on-bilgilendirme-formu", changeFrequency: "yearly", priority: 0.35 },
   ];
 
   for (const route of staticRoutes) {

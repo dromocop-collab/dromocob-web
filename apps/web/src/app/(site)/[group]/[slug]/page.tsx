@@ -39,7 +39,7 @@ export async function generateMetadata({
 
   if (!doc || doc.isPublished === false) {
     return {
-      title: "Sayfa Bulunamadı | Dromocob",
+      title: "Sayfa Bulunamadı",
       robots: { index: false, follow: false },
     };
   }
@@ -59,13 +59,13 @@ export async function generateMetadata({
     : undefined;
 
   return {
-    title: `${title} | Dromocob`,
+    title: `${title}`,
     description: description.slice(0, 160),
     alternates: {
       canonical,
     },
     openGraph: {
-      title: `${title} | Dromocob`,
+      title: `${title}`,
       description: description.slice(0, 160),
       url: canonical,
       siteName: "Dromocob",
@@ -76,7 +76,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | Dromocob`,
+      title: `${title}`,
       description: description.slice(0, 160),
       images: seo.meta.defaultOgImage ? [seo.meta.defaultOgImage] : undefined,
     },

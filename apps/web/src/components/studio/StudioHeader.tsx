@@ -4,10 +4,9 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   ChevronDown,
-  LogIn,
   Menu,
+  PhoneCall,
   Sparkles,
-  UserPlus,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -63,8 +62,7 @@ export default function StudioHeader() {
             <Link href="/hakkimizda" onClick={closeMenu}>Stüdyo <span>05</span></Link>
             <Link href="/iletisim" onClick={closeMenu}>İletişim <span>06</span></Link>
             <div className={s.mobileAuth}>
-              <Link href="/login" onClick={closeMenu}><LogIn /> Giriş yap</Link>
-              <Link href="/register" onClick={closeMenu}><UserPlus /> Kayıt ol</Link>
+              <a href="tel:+905304788298" onClick={closeMenu}><PhoneCall /> 0530 478 82 98</a>
               <button type="button" onClick={() => { closeMenu(); setBriefOpen(true); }}>
                 <Sparkles /> Proje başlat <ArrowUpRight />
               </button>
@@ -72,8 +70,7 @@ export default function StudioHeader() {
           </nav>
 
           <div className={s.actions}>
-            <Link className={s.login} href="/login"><LogIn /> Giriş yap</Link>
-            <Link className={s.register} href="/register"><UserPlus /> Kayıt ol</Link>
+            <a className={s.login} href="tel:+905304788298" aria-label="0530 478 82 98 numarasını ara"><PhoneCall /> 0530 478 82 98</a>
             <button className={s.project} type="button" onClick={() => setBriefOpen(true)}>
               <Sparkles /> <span>Proje başlat</span> <ArrowUpRight />
             </button>

@@ -46,7 +46,7 @@ export async function generateMetadata({
 
   if (!product) {
     return {
-      title: "Ürün Bulunamadı | Dromocob",
+      title: "Ürün Bulunamadı",
       robots: { index: false, follow: false },
     };
   }

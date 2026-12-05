@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "İade ve İptal Koşulları | Dromocob",
+  title: "İade ve İptal Koşulları",
   description:
     "İade ve iptal koşulları. Sipariş iptali, iade ve geri ödeme süreçlerine ilişkin genel esaslar.",
   alternates: {

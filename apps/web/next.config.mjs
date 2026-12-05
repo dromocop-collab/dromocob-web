@@ -44,6 +44,20 @@ const nextConfig = {
     ];
   },
 
+  // Kuyumcu/e-ticaret şablonundan kalan sayfalar: ajans sitesinde karşılığı yok, kalıcı yönlendirilir.
+  async redirects() {
+    const toHome = [
+      "/shop", "/search", "/products/:path*", "/cart", "/checkout", "/checkout/:path*", "/pay/:path*",
+      "/hesabim", "/account/:path*", "/register", "/verify-email",
+      "/rates", "/olcu-rehberi", "/hediye-danismanligi", "/sertifika-guvence", "/randevu-magaza-deneyimi", "/kargo-teslimat",
+    ];
+    const toTerms = ["/mesafeli-satis-sozlesmesi", "/on-bilgilendirme-formu", "/iade-ve-iptal-kosullari"];
+    return [
+      ...toHome.map((source) => ({ source, destination: "/", permanent: true })),
+      ...toTerms.map((source) => ({ source, destination: "/kullanim-kosullari", permanent: true })),
+    ];
+  },
+
   // ✅ Firebase Studio build env → client bundle
   env: {
     NEXT_PUBLIC_FIREBASE_WEBAPP_CONFIG: process.env.FIREBASE_WEBAPP_CONFIG || "",

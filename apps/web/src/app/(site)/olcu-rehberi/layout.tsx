@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Ölçü Rehberi | Dromocob",
+  title: "Ölçü Rehberi",
   description:
     "Yüzük, bileklik ve kolye ölçü rehberi. Doğru ölçüyü bulmanız için kapsamlı rehber, ölçü tabloları ve ipuçları.",
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: "https://cihaterdem.com/olcu-rehberi",
   },
   openGraph: {
-    title: "Ölçü Rehberi | Dromocob",
+    title: "Ölçü Rehberi",
     description:
       "Yüzük, bileklik ve kolye ölçü rehberi. Doğru ölçüyü bulmanız için kapsamlı rehber.",
     url: "https://cihaterdem.com/olcu-rehberi",

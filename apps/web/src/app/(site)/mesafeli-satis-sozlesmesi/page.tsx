@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "Mesafeli Satış Sözleşmesi | Dromocob",
+  title: "Mesafeli Satış Sözleşmesi",
   description:
     "Mesafeli satış sözleşmesi. Sipariş, teslimat ve satış sürecine ilişkin genel hükümler.",
   alternates: {

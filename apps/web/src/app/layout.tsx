@@ -59,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase,
     title: {
       default: seo.meta.defaultTitle,
-      template: seo.meta.titleTemplate || "Dromocob",
+      template: "%s | Cihat Erdem Studio",
     },
     description: seo.meta.defaultDescription,
     keywords: keywords.length ? keywords : undefined,

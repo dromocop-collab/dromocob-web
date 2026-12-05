@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Kargo ve Teslimat | Dromocob",
+  title: "Kargo ve Teslimat",
   description:
     "Dromocob kargo ve teslimat bilgileri. Sigortalı kargo, teslimat süreleri, ücretsiz kargo koşulları ve MNG Kargo ile güvenli gönderim.",
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: "https://cihaterdem.com/kargo-teslimat",
   },
   openGraph: {
-    title: "Kargo ve Teslimat | Dromocob",
+    title: "Kargo ve Teslimat",
     description:
       "Sigortalı kargo, teslimat süreleri ve ücretsiz kargo koşulları.",
     url: "https://cihaterdem.com/kargo-teslimat",

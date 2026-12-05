@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "Kullanım Koşulları | Dromocob",
+  title: "Kullanım Koşulları",
   description:
     "Dromocob web sitesi ve uygulama kullanım koşulları. Hizmet kullanımına ilişkin genel hükümler.",
   alternates: {

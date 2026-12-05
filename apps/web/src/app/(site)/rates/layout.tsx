@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Piyasa Verileri | Dromocob",
+  title: "Piyasa Verileri",
   description:
     "Dinamik fiyatlandırma altyapısında kullanılan güncel piyasa verilerini takip edin.",
   keywords: [
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: "https://cihaterdem.com/rates",
   },
   openGraph: {
-    title: "Piyasa Verileri | Dromocob",
+    title: "Piyasa Verileri",
     description:
       "Dinamik fiyatlandırma altyapısında kullanılan güncel piyasa verileri.",
     url: "https://cihaterdem.com/rates",

@@ -10,14 +10,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonical = baseUrl ? `${baseUrl.replace(/\/+$/, "")}/shop` : undefined;
 
   return {
-    title: "Mağaza | Dromocob",
+    title: "Mağaza",
     description:
       "tasarım aksesuar, kolye, küpe, yüzük, kelepçe ve daha fazlası. Sertifikalı ürünler, güncel kur fiyatları, güvenli ödeme ve hızlı kargo ile online alışveriş.",
     alternates: {
       canonical,
     },
     openGraph: {
-      title: "Mağaza | Dromocob",
+      title: "Mağaza",
       description:
         "tasarım aksesuar, kolye, küpe, yüzük ve daha fazlasını keşfet. Sertifikalı ürünler, güvenli ödeme.",
       url: canonical,
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: "Mağaza | Dromocob",
+      title: "Mağaza",
       description:
         "Seçkin ürünleri keşfet. Güvenli ödeme, hızlı kargo.",
       images: seo.meta.defaultOgImage ? [seo.meta.defaultOgImage] : undefined,

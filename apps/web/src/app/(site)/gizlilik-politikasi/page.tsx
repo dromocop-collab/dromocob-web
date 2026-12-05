@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
 
 export const metadata: Metadata = {
-  title: "Gizlilik Politikası | Dromocob",
+  title: "Gizlilik Politikası",
   description:
     "Dromocob gizlilik politikası. Kişisel verilerin işlenmesi, saklanması ve korunmasına ilişkin bilgilendirme metni.",
   alternates: {

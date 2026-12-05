@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Randevu & Mağaza Deneyimi | Dromocob",
+  title: "Randevu & Mağaza Deneyimi",
   description:
     "Dromocob mağaza ziyaret randevusu. İstanbul mağazamızda kişiye özel danışmanlık ve özel ürün deneyimi için randevu alın.",
   keywords: [
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: "https://cihaterdem.com/randevu-magaza-deneyimi",
   },
   openGraph: {
-    title: "Randevu & Mağaza Deneyimi | Dromocob",
+    title: "Randevu & Mağaza Deneyimi",
     description:
       "İstanbul mağazamızda kişiye özel danışmanlık ve özel ürün deneyimi için randevu alın.",
     url: "https://cihaterdem.com/randevu-magaza-deneyimi",
