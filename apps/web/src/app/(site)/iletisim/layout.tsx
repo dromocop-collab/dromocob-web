@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   keywords: [
     "web tasarım iletişim",
     "web sitesi teklif al",
-    "Fethiye web tasarım ajansı",
-    "Muğla web tasarım",
+    "Cihat Erdem iletişim",
+    "Cihat Erdem Studio",
     "e ticaret sitesi yaptırma",
     "Dromocob iletişim",
   ],

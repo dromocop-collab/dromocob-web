@@ -72,7 +72,7 @@ const DEFAULTS: SeoSettings = {
     defaultOgImage: "https://cihaterdem.com/home/dromocob-studio-hero-v1.jpg",
     twitterHandle: "",
     themeColor: "#0b0b0b",
-    defaultKeywords: "web tasarım, kurumsal web sitesi, e-ticaret sitesi, SEO uyumlu web sitesi, Fethiye web tasarım, Muğla web tasarım ajansı",
+    defaultKeywords: "web tasarım, kurumsal web sitesi, e-ticaret sitesi, SEO uyumlu web sitesi, Cihat Erdem, Cihat Erdem Studio",
     author: "Cihat Erdem",
     publisher: "Cihat Erdem Studio",
     appName: "Cihat Erdem Studio",

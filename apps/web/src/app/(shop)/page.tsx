@@ -10,13 +10,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = resolveBaseUrl(seo);
 
   return {
-    title: "Web Tasarım, E-Ticaret ve SEO Ajansı",
+    title: { absolute: "Cihat Erdem Studio | Web Sitesi Örnekleri ve Gerçek Projeler" },
     description:
-      "Rent a car, e-ticaret, emlak, restoran, otel, sağlık ve kurumsal markalar için gelişmiş, yönetim panelli web sitesi tasarımları.",
+      "Yankare Medya kurucusu Cihat Erdem'in web tasarım vitrini: sektörlere göre örnek tasarımlar ve kafe, bisiklet, ikinci el, oto servis gibi yayındaki gerçek projeler.",
     keywords: [
       "Cihat Erdem web tasarım",
-      "Fethiye web tasarım",
-      "Muğla web tasarım ajansı",
+      "Cihat Erdem",
+      "Cihat Erdem Studio",
       "SEO uyumlu web sitesi",
       "yönetim panelli web sitesi",
       "rent a car web sitesi",

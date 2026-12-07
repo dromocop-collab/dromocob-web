@@ -26,9 +26,9 @@ export default function StudioFooter() {
           </div>
           <div><b>Keşfet</b><Link href="/projelerimiz">Gerçek projeler</Link><Link href="/#tasarimlar">Tüm tasarımlar</Link><Link href="/sektorler">Sektörler</Link><Link href="/mobil-uygulama-gelistirme">Mobil uygulamalar</Link><Link href="/hakkimizda">Stüdyo</Link></div>
           <div><b>Çözümler</b><Link href="/sektorler/e-ticaret-web-sitesi">E-ticaret web sitesi</Link><Link href="/mobil-uygulama/e-ticaret-ios-android-uygulamasi">E-ticaret mobil uygulaması</Link><Link href="/mobil-uygulama/arac-kiralama-ios-android-uygulamasi">Araç kiralama uygulaması</Link></div>
-          <div><b>İletişim</b><a href="tel:+905304788298">0530 478 82 98</a><a href="mailto:info@dromocob.tr">info@dromocob.tr</a><a href="https://dromocob.tr">dromocob.tr</a><span><Globe2 /> Türkiye ve dünya çapında hizmet</span></div>
+          <div><b>İletişim</b><a href="tel:+905304788298">0530 478 82 98</a><a href="mailto:info@dromocob.tr">info@dromocob.tr</a><a href="https://yankaremedya.com.tr/web-tasarim">Fethiye web tasarım · Yankare Medya</a><span><Globe2 /> Türkiye ve dünya çapında hizmet</span></div>
         </div>
-        <div className={s.footerBottom}><span>© 2026 Cihat Erdem Studio · Dromocob teknoloji markası</span><span>Tasarımın ötesinde, dijital büyüme.</span></div>
+        <div className={s.footerBottom}><span>© 2026 Cihat Erdem Studio · <a href="https://yankaremedya.com.tr">Yankare Medya</a>'nın web tasarım vitrini</span><span>Tasarımın ötesinde, dijital büyüme.</span></div>
       </div>
     </footer>
   );

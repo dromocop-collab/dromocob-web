@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "web sitesi fiyatları",
     "web sitesi kaç günde yapılır",
     "yönetim panelli web sitesi",
-    "Fethiye web tasarım",
+    "Cihat Erdem Studio",
   ],
   alternates: {
     canonical: "https://cihaterdem.com/sss",

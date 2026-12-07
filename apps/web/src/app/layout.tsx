@@ -8,7 +8,6 @@ import { getTrackingSettings } from "@/lib/trackingSettings.server";
 import CookieConsent from "@/components/CookieConsent";
 import MetaPixelRouteEvents from "@/components/meta/MetaPixelRouteEvents";
 import PublicFloatingLayer from "@/components/PublicFloatingLayer";
-import { sectors } from "@/data/studioCatalog";
 
 export const dynamic = "force-dynamic";
 const PUBLIC_SITE_NAME = "Cihat Erdem Studio";
@@ -174,15 +173,7 @@ export default async function RootLayout({
           name: "Cihat Erdem",
           url: "https://cihaterdem.com",
         },
-        address:
-          true
-            ? {
-              "@type": "PostalAddress",
-              addressLocality: "Fethiye",
-              addressRegion: "Muğla",
-              addressCountry: "TR",
-            }
-            : undefined,
+        parentOrganization: { "@type": "Organization", name: "Yankare Medya", url: "https://yankaremedya.com.tr" },
       }
       : null;
 
@@ -315,78 +306,24 @@ export default async function RootLayout({
           />
         ) : null}
 
-        {/* ProfessionalService JSON-LD — Dromocob marka ve yerel arama sinyalleri */}
+        {/* Person JSON-LD: cihaterdem.com kişisel vitrin; Fethiye'deki işletme kaydı Yankare Medya'da
+            (yankaremedya.com.tr). Aynı adres/telefonla ikinci bir yerel işletme tanımlanmaz. */}
         {seo.jsonld.enabled ? (
           <Script
-            id="jsonld-local-business"
+            id="jsonld-person"
             type="application/ld+json"
             strategy="beforeInteractive"
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
-                "@type": "ProfessionalService",
-                name: "Cihat Erdem Web Tasarım ve SEO Stüdyosu",
-                image: seo.jsonld.organizationLogo || (baseUrl ? `${baseUrl}/dromocob-app-icon-512.png` : undefined),
-                url: baseUrl || undefined,
-                telephone: seo.jsonld.phone || "+90 530 478 82 98",
-                email: seo.jsonld.email || "info@dromocob.tr",
-                founder: {
-                  "@type": "Person",
-                  name: "Cihat Erdem",
-                  url: "https://cihaterdem.com",
-                },
-                hasOfferCatalog: {
-                  "@type": "OfferCatalog",
-                  name: "Web tasarım ve yazılım hizmetleri",
-                  itemListElement: [
-                    ...sectors.map((sector) => ({
-                      "@type": "Offer",
-                      itemOffered: {
-                        "@type": "Service",
-                        name: sector.name,
-                        url: baseUrl ? `${baseUrl}/sektorler/${sector.slug}` : undefined,
-                      },
-                    })),
-                    {
-                      "@type": "Offer",
-                      itemOffered: {
-                        "@type": "Service",
-                        name: "iOS ve Android Mobil Uygulama Geliştirme",
-                        url: baseUrl ? `${baseUrl}/mobil-uygulama-gelistirme` : undefined,
-                      },
-                    },
-                  ],
-                },
+                "@type": "Person",
+                name: "Cihat Erdem",
+                url: "https://cihaterdem.com",
+                jobTitle: "Kurucu, web tasarımcı ve yazılım geliştirici",
+                worksFor: { "@type": "Organization", name: "Yankare Medya", url: "https://yankaremedya.com.tr" },
                 knowsAbout: ["Web tasarım", "E-ticaret", "SEO", "Next.js", "iOS uygulama", "Android uygulama", "Yönetim paneli"],
-                address: {
-                  "@type": "PostalAddress",
-                  addressLocality: "Fethiye",
-                  addressRegion: "Muğla",
-                  addressCountry: "TR",
-                },
-                areaServed: [
-                  { "@type": "City", name: "Fethiye" },
-                  { "@type": "AdministrativeArea", name: "Muğla" },
-                  { "@type": "Country", name: "Türkiye" },
-                ],
-                geo: { "@type": "GeoCoordinates", latitude: 36.6219, longitude: 29.1164 },
-                openingHoursSpecification: [
-                  {
-                    "@type": "OpeningHoursSpecification",
-                    dayOfWeek: [
-                      "Monday",
-                      "Tuesday",
-                      "Wednesday",
-                      "Thursday",
-                      "Friday",
-                    ],
-                    opens: "09:00",
-                    closes: "18:00",
-                  },
-                ],
-                sameAs: Array.isArray(seo.jsonld.sameAs)
-                  ? seo.jsonld.sameAs
-                  : [],
+                homeLocation: { "@type": "Place", name: "Fethiye, Muğla" },
+                sameAs: ["https://yankaremedya.com.tr"],
               }),
             }}
           />
