@@ -12,6 +12,11 @@ const nextConfig = {
 
   async headers() {
     return [
+      // Müşteri demoları (statik, public/<ad>/): ajans sitesinin parçası değil, başka markalar adına dizine girmesin.
+      ...["ruut", "arsacoffee", "noacrema", "rockbros", "tezreklam"].map((ad) => ({
+        source: `/${ad}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
       {
         source: "/(.*)",
         headers: [
