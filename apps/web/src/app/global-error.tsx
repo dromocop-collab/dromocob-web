@@ -34,6 +34,8 @@ export default function GlobalError({
                 Tekrar Dene
               </button>
 
+              {/* Hata ekranında tam sayfa yenileme isteniyor (istemci yönlendirmesi değil). */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/" style={styles.secondaryBtn}>
                 Ana Sayfaya Dön
               </a>

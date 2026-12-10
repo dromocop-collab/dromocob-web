@@ -69,7 +69,6 @@ function getClientIp(req: NextRequest): string {
   return (
     req.headers.get("x-real-ip") ||
     req.headers.get("cf-connecting-ip") ||
-    req.ip ||
     "unknown"
   );
 }
@@ -110,7 +109,7 @@ function hasAdminToken(req: NextRequest): boolean {
 
 // ── Middleware ──
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
   // Sadece API route'larını kontrol et
