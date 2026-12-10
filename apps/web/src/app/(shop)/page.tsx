@@ -1,6 +1,3 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
 import type { Metadata } from "next";
 import HomeClient from "./HomeClient";
 import { getSeoSettings, resolveBaseUrl } from "@/lib/getSeoSettings";

@@ -9,7 +9,10 @@ import CookieConsent from "@/components/CookieConsent";
 import MetaPixelRouteEvents from "@/components/meta/MetaPixelRouteEvents";
 import PublicFloatingLayer from "@/components/PublicFloatingLayer";
 
-export const dynamic = "force-dynamic";
+// ISR (60 sn): sayfalar kişiye özel değil (oturum/sepet yok; Firestore'dan yalnız SEO/izleme/kontrol ayarı okunur).
+// force-dynamic her yanıtı "private, no-store" yapıyor, App Hosting CDN'i hiçbir sayfayı önbelleğe alamıyordu (TTFB ~1 sn).
+// Ayar değişiklikleri en geç ~60 sn içinde yansır.
+export const revalidate = 60;
 const PUBLIC_SITE_NAME = "Cihat Erdem Studio";
 
 function splitKeywords(v?: string) {
