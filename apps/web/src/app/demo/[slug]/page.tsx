@@ -21,8 +21,7 @@ const demos: Record<string, any> = {
   "yeni-nesil-elektrikli-arac": { brand: "YENİ NESİL:E", type: "rent", theme: "electric", eyebrow: "GELECEK HAREKET EDİYOR", title: "Sessiz. Güçlü.\nTamamen elektrikli.", text: "Şehir içi yolculuğu akıllı teknoloji ve sıfır emisyonla yeniden tanımlayın.", cta: "Sürüşünü başlat", stats: [["520 km", "Menzil"], ["18 dk", "Hızlı şarj"], ["0", "Emisyon"]], works: ["Şehir Ritmi", "Uzun Menzil", "Gece Sürüşü"] },
 };
 
-export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const params = await props.params;
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const d = demos[params.slug];
   if (!d) return {};
   return {
@@ -34,8 +33,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   };
 }
 
-export default async function DemoPage(props: { params: Promise<{ slug: string }> }) {
-  const params = await props.params;
+export default function DemoPage({ params }: { params: { slug: string } }) {
   const d = demos[params.slug];
   if (!d) notFound();
   const subject = d.type === "rent" ? "GT" : d.type === "estate" ? "VILLA" : d.type === "food" ? "CHEF" : d.type === "hotel" ? "SUITE" : d.type === "clinic" ? "CARE" : d.type === "corp" ? "A—01" : "DROP 01";

@@ -7,12 +7,11 @@ import ProjectStartButton from "@/components/studio/ProjectStartButton";
 import { getSector, sectors, studioTemplates } from "@/data/studioCatalog";
 import s from "../sectors.module.css";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: { slug: string } };
 
 export function generateStaticParams() { return sectors.map((sector) => ({ slug: sector.slug })); }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params = await props.params;
+export function generateMetadata({ params }: Props): Metadata {
   const sector = getSector(params.slug);
   if (!sector) return {};
   const url = `https://cihaterdem.com/sektorler/${sector.slug}`;
@@ -26,8 +25,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
-export default async function SectorDetailPage(props: Props) {
-  const params = await props.params;
+export default function SectorDetailPage({ params }: Props) {
   const sector = getSector(params.slug);
   if (!sector) notFound();
   const related = studioTemplates.filter((item) => item.sector === sector.slug).slice(0, 3);
