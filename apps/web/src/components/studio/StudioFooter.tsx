@@ -22,7 +22,7 @@ export default function StudioFooter() {
           <div className={s.footerBrand}>
             <Link href="/" className={s.brand}><span className={`${s.brandMark} ${brandAssets.logoBox}`}><img className={brandAssets.logoImg} src="/dromocob-app-icon-192.png" alt="" /></span><div><b>CIHAT ERDEM</b><small>web tasarım &amp; SEO stüdyosu</small></div></Link>
             <p>Strateji, tasarım ve teknolojiyi birleştirerek sektörlere özel yüksek dönüşümlü web deneyimleri üretiyoruz.</p>
-            <div><a href="/sektorler" aria-label="Sektörler"><Globe2 /></a><a href="/hakkimizda" aria-label="Stüdyo"><Sparkles /></a><a href="mailto:info@dromocob.tr" aria-label="E-posta"><Mail /></a></div>
+            <div><Link href="/sektorler" aria-label="Sektörler"><Globe2 /></Link><Link href="/hakkimizda" aria-label="Stüdyo"><Sparkles /></Link><a href="mailto:info@dromocob.tr" aria-label="E-posta"><Mail /></a></div>
           </div>
           <div><b>Keşfet</b><Link href="/projelerimiz">Gerçek projeler</Link><Link href="/#tasarimlar">Tüm tasarımlar</Link><Link href="/sektorler">Sektörler</Link><Link href="/mobil-uygulama-gelistirme">Mobil uygulamalar</Link><Link href="/hakkimizda">Stüdyo</Link></div>
           <div><b>Çözümler</b><Link href="/sektorler/e-ticaret-web-sitesi">E-ticaret web sitesi</Link><Link href="/mobil-uygulama/e-ticaret-ios-android-uygulamasi">E-ticaret mobil uygulaması</Link><Link href="/mobil-uygulama/arac-kiralama-ios-android-uygulamasi">Araç kiralama uygulaması</Link></div>

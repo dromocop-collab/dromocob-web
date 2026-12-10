@@ -8,13 +8,15 @@ import ProjectStartButton from "@/components/studio/ProjectStartButton";
 import s from "../mobileApps.module.css";
 
 export function generateStaticParams(){ return mobileApps.map(app=>({slug:app.slug})); }
-export function generateMetadata({params}:{params:{slug:string}}):Metadata{
-  const app=getMobileApp(params.slug); if(!app) return {};
+export async function generateMetadata(props:{params: Promise<{slug:string}>}):Promise<Metadata> {
+  const params = await props.params;
+  const app=getMobileApp(params.slug);if(!app) return {};
   return {title:`${app.name} | iOS ve Android Uygulama Örneği`,description:app.description,keywords:app.keywords,alternates:{canonical:`https://cihaterdem.com/mobil-uygulama/${app.slug}`},openGraph:{title:`${app.name} Mobil Uygulama Tasarımı`,description:app.summary,images:[{url:app.image,alt:`${app.name} iOS ve Android uygulaması`}]}};
 }
 
-export default function MobileAppDetail({params}:{params:{slug:string}}){
-  const app=getMobileApp(params.slug); if(!app) notFound();
+export default async function MobileAppDetail(props:{params: Promise<{slug:string}>}) {
+  const params = await props.params;
+  const app=getMobileApp(params.slug);if(!app) notFound();
   return <main className={s.page} style={{"--accent":app.accent} as React.CSSProperties}>
     <section className={s.detailHero}><div className={s.inner}><Link href="/mobil-uygulama-gelistirme" className={s.back}><ArrowLeft/> Tüm mobil uygulamalar</Link><div className={s.detailGrid}><div className={s.detailCopy}><span><Smartphone/> {app.eyebrow}</span><h1>{app.name}</h1><p>{app.description}</p><div className={s.platforms}><b>iOS</b><b>Android</b><b>Yönetim paneli</b></div><ProjectStartButton label="Bu uygulamayı markama uyarla" variant="light" mode="mobile"/></div><div className={s.detailImage}><Image src={app.image} alt={`${app.name} mobil uygulama ekranları`} fill priority sizes="(max-width:900px) 100vw, 54vw"/></div></div></div></section>
     <section className={s.section}><header><span>ÜRÜN KAPSAMI</span><h2>Satışa ve kullanıma hazır mobil deneyim.</h2></header><div className={s.featureGrid}>{app.features.map((x,i)=><article key={x}><i>0{i+1}</i><Check/><h3>{x}</h3><p>Kullanıcı yolculuğu, yönetim ihtiyacı ve ölçüm olaylarıyla birlikte projeye özel tasarlanır.</p></article>)}</div></section>
