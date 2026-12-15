@@ -12,7 +12,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 body{background:var(--ink);color:var(--bone);font-family:var(--f-disp);font-size:16px;line-height:1.55;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -334,6 +334,43 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .acc__i:hover span{background:var(--lime);color:var(--ink)}
 @media (max-width:900px){.acc__grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.acc__grid{grid-template-columns:repeat(2,1fr)}}
+
+/* SSS */
+.skip{position:fixed;left:16px;top:-60px;z-index:200;background:var(--lime);color:var(--ink);padding:12px 18px;border-radius:99px;font-weight:700;transition:top .3s var(--ease)}
+.skip:focus{top:16px}
+.faq{background:var(--ink);padding:clamp(80px,11vw,150px) 0;border-top:1px solid var(--line)}
+.faq__grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,110px);align-items:start}
+.faq__head{position:sticky;top:110px}
+.faq .h2{font-size:clamp(44px,4.9vw,84px)}
+.faq__lede{margin-top:28px;color:var(--muted);font-size:17px}
+.faq__wa{color:var(--lime);font-weight:700;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .45s var(--ease)}
+.faq__wa:hover{background-size:100% 1.5px}
+.faq__list{border-top:1px solid var(--line)}
+.qa{border-bottom:1px solid var(--line);position:relative}
+.qa::before{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.qa[open]::before,.qa:hover::before{transform:scaleX(1)}
+.qa summary{list-style:none;display:grid;grid-template-columns:44px 1fr 40px;align-items:center;gap:12px;padding:26px 0;cursor:pointer;font-size:clamp(18px,1.8vw,24px);font-weight:700;line-height:1.25;font-variation-settings:"wdth" 108;transition:color .3s}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary i{font-style:normal;font-size:12px;color:var(--muted);transition:color .3s}
+.qa summary:hover,.qa[open] summary{color:var(--bone)}
+.qa summary:hover i,.qa[open] summary i{color:var(--lime)}
+.qa summary b{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);position:relative;transition:background .35s var(--ease),border-color .35s,transform .5s var(--ease)}
+.qa summary b::before,.qa summary b::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
+.qa summary b::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .45s var(--ease)}
+.qa summary:hover b{border-color:var(--lime)}
+.qa[open] summary b{background:var(--lime);border-color:var(--lime);color:var(--ink);transform:rotate(180deg)}
+.qa[open] summary b::after{transform:translate(-50%,-50%) rotate(0deg)}
+.qa__a{overflow:hidden}
+.qa__a p{padding:0 56px 28px 56px;color:#c9c8c0;font-size:16px;max-width:680px}
+@media (max-width:900px){.faq__grid{grid-template-columns:1fr}.faq__head{position:static}.qa__a p{padding:0 0 24px 56px}}
+@media (max-width:560px){.qa summary{grid-template-columns:30px 1fr 36px;gap:10px;padding:20px 0}.qa summary b{width:36px;height:36px}.qa__a p{padding-left:40px}}
+/* Detay paneli eklemeleri */
+.sheet__fit{display:flex;align-items:center;gap:10px;font-size:14px;padding:12px 14px;border-radius:12px;background:rgba(13,15,12,.05)}
+.sheet__fit i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex-shrink:0;background:var(--ink);color:var(--lime)}
+.sheet__fit.is-no i{background:#d9d6cc;color:var(--ink)}
+.sheet__fit a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.sheet__share{display:inline-flex;align-items:center;gap:8px;font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted-d);width:max-content;transition:color .3s}
+.sheet__share:hover{color:var(--ink)}
 
 /* BAYİ OL */
 .join{background:var(--lime);color:var(--ink);padding:clamp(90px,13vw,180px) 0;position:relative;overflow:hidden}

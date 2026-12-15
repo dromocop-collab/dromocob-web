@@ -6,13 +6,29 @@
 <title>Ruut Bisiklet — Yeni Bir Maceraya Hazır mısın?</title>
 <meta name="description" content="Ruut Bisiklet: dağ, şehir, katlanır ve çocuk bisikletleri. 7 jant boyu, Shimano donanım, Türkiye genelinde bayi ve servis ağı.">
 <meta name="theme-color" content="#0d0f0c">
-<link rel="icon" href="img/site/logo-mark.png">
+<link rel="icon" href="img/site/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/site/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Ruut Bisiklet">
+<meta property="og:title" content="Ruut Bisiklet — Yeni bir maceraya hazır mısın?">
+<meta property="og:description" content="37 model, 7 jant boyu, Shimano donanım. Boyuna uygun bisikleti bul, en yakın bayiyi haritada gör.">
+<meta property="og:url" content="https://cihaterdem.com/ruut/index.html">
+<meta property="og:image" content="https://cihaterdem.com/ruut/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="img/site/slider-3.webp" fetchpriority="high">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Ruut Bisiklet", "url": "https://www.ruutbisiklet.com.tr/", "logo": "https://cihaterdem.com/ruut/img/site/icon-512.png", "sameAs": ["https://www.instagram.com/ruut.turkiye/"], "contactPoint": {"@type": "ContactPoint", "telephone": "+90-544-290-55-44", "contactType": "customer service", "areaServed": "TR", "availableLanguage": "Turkish"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Hangi jant boyu bana uygun?", "acceptedAnswer": {"@type": "Answer", "text": "Boyuna ve nerede süreceğine göre değişir. Kabaca 115 cm altı 16″, 115–130 cm 20″, 130–145 cm 24″, 145–158 cm 26″; yetişkinlerde arazi için 27,5″ ya da 29″, şehir için 28″ uygundur. Yukarıdaki Bisiklet Bulucu boyunu girince modeliyle birlikte söyler."}}, {"@type": "Question", "name": "Bisikleti internetten satın alabilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Ruut bisikletleri yetkili bayiler üzerinden satılır. Beğendiğin modelin sayfasındaki “Bayiden sipariş talebi” düğmesiyle talebini WhatsApp’tan iletirsin, en yakın bayi seninle iletişime geçer."}}, {"@type": "Question", "name": "Sitedeki fiyatlar güncel mi?", "acceptedAnswer": {"@type": "Answer", "text": "Fiyatlar KDV dahil tavsiye edilen perakende satış fiyatıdır. Kampanya ve stok durumuna göre bayide farklılık olabilir; kesin fiyatı bayinden öğrenebilirsin."}}, {"@type": "Question", "name": "Garanti ve servis nasıl işliyor?", "acceptedAnswer": {"@type": "Answer", "text": "Bisikletin garanti belgesi satın aldığın bayiden verilir. Türkiye genelindeki yetkili servis noktalarını Bayiler bölümündeki haritada “Servisler” sekmesinden bulabilirsin."}}, {"@type": "Question", "name": "Hidrolik disk ile mekanik disk fren arasındaki fark ne?", "acceptedAnswer": {"@type": "Answer", "text": "Hidrolik diskte (HD) fren kolu yağ basıncıyla çalışır: daha az el kuvvetiyle daha güçlü ve dengeli frenler, ayar ihtiyacı azdır. Mekanik diskte (MD) kablo vardır; bakımı kolay ve ekonomiktir. Arazi ve yokuşlu yollar için HD öneririz."}}, {"@type": "Question", "name": "Katlanır bisiklet toplu taşımaya uygun mu?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Katlanır seride 20″ jant kullanılır; katlanınca küçülür, metroya, otobüse ya da arabanın bagajına sığar, evde de az yer kaplar."}}, {"@type": "Question", "name": "Çocuğum için hangi bisikleti seçmeliyim?", "acceptedAnswer": {"@type": "Answer", "text": "Ayakları yere rahat basabilmeli. 16″ modeller yan tekerle başlangıç için, 20″ ve 24″ modeller büyüyen çocuklar için uygundur. Bulucuya çocuğunun boyunu girmen yeterli."}}, {"@type": "Question", "name": "Elektrikli bisiklet var mı?", "acceptedAnswer": {"@type": "Answer", "text": "Elektrikli seri hazırlık aşamasında. Çıktığında ilk duyan olmak için Instagram’da @ruut.turkiye hesabını takip edebilirsin."}}]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="is-loading">
+<a class="skip" href="#modeller">Modellere geç</a>
+<noscript><style>.loader{display:none}body.is-loading{overflow:auto}</style></noscript>
 
 <!-- ÖN YÜKLEYİCİ -->
 <div class="loader" id="loader" aria-hidden="true">
@@ -36,12 +52,13 @@
     <a href="#modeller">Modeller</a>
     <a href="#bayiler">Bayiler</a>
     <a href="#aksesuar">Aksesuar</a>
+    <a href="#sss">SSS</a>
   </nav>
   <a class="nav__cta magnetic" href="#bayi-ol"><span>Bayi Ol</span></a>
   <button class="nav__burger" id="burger" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span></button>
 </header>
 <div class="menu" id="menu">
-  <a href="#seriler">Seriler</a><a href="#anatomi">Donanım</a><a href="#bulucu">Bisiklet Bulucu</a><a href="#modeller">Modeller</a><a href="#bayiler">Bayiler</a><a href="#aksesuar">Aksesuar</a><a href="#bayi-ol">Bayi Ol</a>
+  <a href="#seriler">Seriler</a><a href="#anatomi">Donanım</a><a href="#bulucu">Bisiklet Bulucu</a><a href="#modeller">Modeller</a><a href="#bayiler">Bayiler</a><a href="#aksesuar">Aksesuar</a><a href="#sss">Sık sorulanlar</a><a href="#bayi-ol">Bayi Ol</a>
 </div>
 
 <!-- KİLOMETRE SAYACI -->
@@ -54,7 +71,7 @@
 
 <!-- HERO -->
 <section class="hero" id="hero">
-  <div class="hero__media"><img src="img/site/slider-3.jpg" alt="Ruut dağ bisikleti ile tozlu parkurda yarışan sürücü" id="heroImg"></div>
+  <div class="hero__media"><img src="img/site/slider-3.webp" alt="Ruut dağ bisikleti ile tozlu parkurda yarışan sürücü" id="heroImg"></div>
   <div class="hero__shade"></div>
   <div class="hero__grain"></div>
   <div class="hero__inner">
@@ -253,10 +270,10 @@
 <section class="story" id="hikaye">
   <div class="story__pin">
     <div class="story__frames">
-      <figure class="story__f" data-i="0"><img src="img/site/slider-2.jpg" alt="Ruut formalı sürücü yarış parkurunda" loading="lazy"><figcaption><span class="mono">Pist</span><b>Toz, taş, kök.<br>Ruut kaldırır.</b></figcaption></figure>
-      <figure class="story__f" data-i="1"><img src="img/site/slider-5.jpg" alt="Lunapark ışıkları önünde yan tekerli Ruut çocuk bisikleti" loading="lazy"><figcaption><span class="mono">Şehir</span><b>Akşam ışıkları,<br>bir tur daha.</b></figcaption></figure>
-      <figure class="story__f" data-i="2"><img src="img/site/slider-4.jpg" alt="Parkta çimlerin üzerinde mavi Ruut çocuk bisikleti" loading="lazy"><figcaption><span class="mono">Aile</span><b>İlk pedal,<br>ilk özgürlük.</b></figcaption></figure>
-      <figure class="story__f" data-i="3"><img src="img/site/slider-6.jpg" alt="Şimşekli gökyüzü altında Ruut elektrikli katlanır bisiklet" loading="lazy"><figcaption><span class="mono">Yakında</span><b>Elektrikli seri<br>yolda.</b></figcaption></figure>
+      <figure class="story__f" data-i="0"><img src="img/site/slider-2.webp" alt="Ruut formalı sürücü yarış parkurunda" loading="lazy"><figcaption><span class="mono">Pist</span><b>Toz, taş, kök.<br>Ruut kaldırır.</b></figcaption></figure>
+      <figure class="story__f" data-i="1"><img src="img/site/slider-5.webp" alt="Lunapark ışıkları önünde yan tekerli Ruut çocuk bisikleti" loading="lazy"><figcaption><span class="mono">Şehir</span><b>Akşam ışıkları,<br>bir tur daha.</b></figcaption></figure>
+      <figure class="story__f" data-i="2"><img src="img/site/slider-4.webp" alt="Parkta çimlerin üzerinde mavi Ruut çocuk bisikleti" loading="lazy"><figcaption><span class="mono">Aile</span><b>İlk pedal,<br>ilk özgürlük.</b></figcaption></figure>
+      <figure class="story__f" data-i="3"><img src="img/site/slider-6.webp" alt="Şimşekli gökyüzü altında Ruut elektrikli katlanır bisiklet" loading="lazy"><figcaption><span class="mono">Yakında</span><b>Elektrikli seri<br>yolda.</b></figcaption></figure>
     </div>
     <div class="story__dots" id="storyDots"><i></i><i></i><i></i><i></i></div>
   </div>
@@ -297,11 +314,32 @@
   </div>
 </section>
 
+<!-- SSS -->
+<section class="faq" id="sss">
+  <div class="wrap faq__grid">
+    <div class="faq__head">
+      <p class="eyebrow mono">07 — Sık sorulanlar</p>
+      <h2 class="h2">Aklında<br>soru <span class="accent">kalmasın.</span></h2>
+      <p class="faq__lede">Bulamadığın bir şey mi var? <a href="https://wa.me/905387996900" target="_blank" rel="noopener" class="faq__wa">WhatsApp’tan yaz →</a></p>
+    </div>
+    <div class="faq__list" id="faqList">
+      <details class="qa"><summary><i class="mono">01</i><span>Hangi jant boyu bana uygun?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Boyuna ve nerede süreceğine göre değişir. Kabaca 115 cm altı 16″, 115–130 cm 20″, 130–145 cm 24″, 145–158 cm 26″; yetişkinlerde arazi için 27,5″ ya da 29″, şehir için 28″ uygundur. Yukarıdaki Bisiklet Bulucu boyunu girince modeliyle birlikte söyler.</p></div></details>
+      <details class="qa"><summary><i class="mono">02</i><span>Bisikleti internetten satın alabilir miyim?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Ruut bisikletleri yetkili bayiler üzerinden satılır. Beğendiğin modelin sayfasındaki “Bayiden sipariş talebi” düğmesiyle talebini WhatsApp’tan iletirsin, en yakın bayi seninle iletişime geçer.</p></div></details>
+      <details class="qa"><summary><i class="mono">03</i><span>Sitedeki fiyatlar güncel mi?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Fiyatlar KDV dahil tavsiye edilen perakende satış fiyatıdır. Kampanya ve stok durumuna göre bayide farklılık olabilir; kesin fiyatı bayinden öğrenebilirsin.</p></div></details>
+      <details class="qa"><summary><i class="mono">04</i><span>Garanti ve servis nasıl işliyor?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Bisikletin garanti belgesi satın aldığın bayiden verilir. Türkiye genelindeki yetkili servis noktalarını Bayiler bölümündeki haritada “Servisler” sekmesinden bulabilirsin.</p></div></details>
+      <details class="qa"><summary><i class="mono">05</i><span>Hidrolik disk ile mekanik disk fren arasındaki fark ne?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Hidrolik diskte (HD) fren kolu yağ basıncıyla çalışır: daha az el kuvvetiyle daha güçlü ve dengeli frenler, ayar ihtiyacı azdır. Mekanik diskte (MD) kablo vardır; bakımı kolay ve ekonomiktir. Arazi ve yokuşlu yollar için HD öneririz.</p></div></details>
+      <details class="qa"><summary><i class="mono">06</i><span>Katlanır bisiklet toplu taşımaya uygun mu?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Evet. Katlanır seride 20″ jant kullanılır; katlanınca küçülür, metroya, otobüse ya da arabanın bagajına sığar, evde de az yer kaplar.</p></div></details>
+      <details class="qa"><summary><i class="mono">07</i><span>Çocuğum için hangi bisikleti seçmeliyim?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Ayakları yere rahat basabilmeli. 16″ modeller yan tekerle başlangıç için, 20″ ve 24″ modeller büyüyen çocuklar için uygundur. Bulucuya çocuğunun boyunu girmen yeterli.</p></div></details>
+      <details class="qa"><summary><i class="mono">08</i><span>Elektrikli bisiklet var mı?</span><b aria-hidden="true"></b></summary><div class="qa__a"><p>Elektrikli seri hazırlık aşamasında. Çıktığında ilk duyan olmak için Instagram’da @ruut.turkiye hesabını takip edebilirsin.</p></div></details>
+    </div>
+  </div>
+</section>
+
 <!-- BAYİ OL -->
 <section class="join" id="bayi-ol">
   <div class="join__mark" aria-hidden="true"></div>
   <div class="wrap join__inner">
-    <p class="eyebrow mono">07 — Ruut ailesi</p>
+    <p class="eyebrow mono">08 — Ruut ailesi</p>
     <h2 class="join__title">Şehrinde<br>Ruut yok mu?<br><span class="accent">Sen ol.</span></h2>
     <p class="join__lede">Bayi ve yetkili servis başvurularını değerlendiriyoruz. Bilgilerini bırak, bölge sorumlumuz seni arasın.</p>
     <form class="join__form" id="joinForm">
@@ -348,7 +386,7 @@
     </div>
     <nav class="foot__cols" aria-label="Alt menü">
       <div><p class="eyebrow mono">Bisikletler</p><a href="#modeller" data-cat="dag"><i>01</i>Dağ</a><a href="#modeller" data-cat="sehir"><i>02</i>Şehir</a><a href="#modeller" data-cat="katlanir"><i>03</i>Katlanır</a><a href="#modeller" data-cat="cocuk"><i>04</i>Çocuk</a></div>
-      <div><p class="eyebrow mono">Ruut</p><a href="#bulucu"><i>→</i>Bisiklet bulucu</a><a href="#bayiler"><i>→</i>Bayiler &amp; servis</a><a href="#bayi-ol"><i>→</i>Bayi başvurusu</a><a href="https://www.instagram.com/ruut.turkiye/" target="_blank" rel="noopener"><i>↗</i>Instagram</a></div>
+      <div><p class="eyebrow mono">Ruut</p><a href="#bulucu"><i>→</i>Bisiklet bulucu</a><a href="#bayiler"><i>→</i>Bayiler &amp; servis</a><a href="#bayi-ol"><i>→</i>Bayi başvurusu</a><a href="#sss"><i>→</i>Sık sorulanlar</a><a href="https://www.instagram.com/ruut.turkiye/" target="_blank" rel="noopener"><i>↗</i>Instagram</a></div>
     </nav>
   </div>
 

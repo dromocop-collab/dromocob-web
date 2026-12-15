@@ -110,6 +110,7 @@ function intro() {
     .to('#profileRider', { opacity: 1, duration: .3 }, '<')
     .add(rideProfile, '<');
   tl.add(() => $('#loader').remove());
+  tl.add(openDeep, 1.3);
 }
 // sürücü noktası profil eğrisinde ilerler
 function rideProfile() {
@@ -256,6 +257,7 @@ const chipGroup = (el, cb) => el.addEventListener('click', e => { const b = e.ta
 chipGroup(fUse, v => { useV = v; runFinder(); });
 chipGroup(fFren, v => { frenV = v; runFinder(); });
 const paintRange = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+let finderTouched = false; fBoy.addEventListener('input', () => { finderTouched = true; }, { once: true });
 [fBoy, fButce].forEach(r => { paintRange(r); r.addEventListener('input', () => { paintRange(r); runFinder(); }); });
 
 function sizeFor(boy, use) {
@@ -406,18 +408,34 @@ function openSheet(id, ci = 0) {
       <a class="btn btn--lime" id="sheetWa" target="_blank" rel="noopener"><span>Bayiden sipariş talebi</span><i>→</i></a>
       <button class="btn btn--ghost" id="sheetCmp"><span>${cmp.includes(m.id) ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'}</span></button>
     </div>
+    ${fitHtml(m)}
     <dl class="specs">${m.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <a href="#bayiler" class="btn btn--ghost" id="sheetNear"><span>Bu bisikleti nerede görebilirim?</span><i>→</i></a>`;
+    <a href="#bayiler" class="btn btn--ghost" id="sheetNear"><span>Bu bisikleti nerede görebilirim?</span><i>→</i></a>
+    <button class="sheet__share" id="sheetShare">↗ Bu modeli paylaş</button>`;
   $('.sheet__colors', sBody).addEventListener('click', e => { const b = e.target.closest('button'); if (b) sheetColor(+b.dataset.c); });
   $('#sheetCmp', sBody).addEventListener('click', e => { toggleCmp(m.id); e.currentTarget.firstElementChild.textContent = cmp.includes(m.id) ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'; });
   $('#sheetNear', sBody).addEventListener('click', e => { e.preventDefault(); closeSheets(); scrollTo('#bayiler'); });
+  $('#sheetShare', sBody).addEventListener('click', async () => {
+    const url = location.href.split('#')[0] + '#model/' + m.id, title = 'Ruut ' + m.name.replace(/''/g, '″');
+    try { if (navigator.share) { await navigator.share({ title, url }); return; } await navigator.clipboard.writeText(url); toast('Bağlantı kopyalandı'); }
+    catch (err) { if (err?.name !== 'AbortError') toast('Bağlantı: ' + url); }
+  });
+  $('#sheetFitGo', sBody)?.addEventListener('click', e => { e.preventDefault(); closeSheets(); scrollTo('#bulucu'); });
+  history.replaceState(null, '', '#model/' + m.id);
   sheetColor(ci);
   openLayer(sheet);
   if (!RM) gsap.from($$('#sheetBody > *'), { y: 26, opacity: 0, stagger: .05, duration: .7, ease: 'expo.out', delay: .2 });
 }
 let lastFocus = null;
 function openLayer(el) { lastFocus = document.activeElement; el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); lenis?.stop(); document.body.style.overflow = 'hidden'; setTimeout(() => $('.sheet__x', el)?.focus(), 50); }
-function closeSheets() { $$('.sheet.is-open').forEach(s => { s.classList.remove('is-open'); s.setAttribute('aria-hidden', 'true'); }); lenis?.start(); document.body.style.overflow = ''; lastFocus?.focus?.(); }
+function fitHtml(m) {
+  const boy = +fBoy.value; if (!finderTouched) return `<p class="sheet__fit is-no"><i>?</i><span>Sana uygun mu? <a href="#bulucu" id="sheetFitGo">Boyunu bulucuya gir</a>, söyleyelim.</span></p>`;
+  const sz = sizeFor(boy, m.cat === 'katlanir' ? 'katlanir' : m.cat === 'sehir' ? 'sehir' : 'dag');
+  const kid = boy < 145, ok = (m.inch === sz.main || sz.ok.includes(m.inch)) && !(m.cat === 'cocuk' && !kid);
+  return ok ? `<p class="sheet__fit"><i>✓</i><span><b>${boy} cm</b> boyuna uygun. ${m.inch === sz.main ? 'Tam önerdiğimiz jant boyu.' : 'Önerdiğimiz ' + inchTxt(sz.main) + ' boyuna yakın.'}</span></p>`
+    : `<p class="sheet__fit is-no"><i>!</i><span><b>${boy} cm</b> için ${inchTxt(sz.main)} jant öneriyoruz; bu model ${inchTxt(m.inch)}. <a href="#bulucu" id="sheetFitGo">Uygun modelleri gör</a></span></p>`;
+}
+function closeSheets() { if ($('#sheet.is-open') && /^#model\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); $$('.sheet.is-open').forEach(s => { s.classList.remove('is-open'); s.setAttribute('aria-hidden', 'true'); }); lenis?.start(); document.body.style.overflow = ''; lastFocus?.focus?.(); }
 $$('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); closeMenu(); } });
 
@@ -541,7 +559,7 @@ if (!RM) {
 
 /* ---------- AKSESUAR ---------- */
 const ACC = [['ksk', 'Kask'], ['eldiven', 'Eldiven'], ['far', 'Aydınlatma'], ['kilitt', 'Kilit'], ['pm', 'Pompa'], ['zil', 'Zil & korna'], ['mat', 'Matara'], ['cam', 'Çamurluk'], ['bag', 'Bagaj'], ['spu', 'Çanta'], ['park', 'Park ayağı'], ['elcik', 'Elcik'], ['tel', 'Telefon tutucu'], ['pedal', 'Pedal'], ['ayna', 'Ayna']];
-$('#accGrid').innerHTML = ACC.map(([f, n]) => `<div class="acc__i"><img src="img/site/aks-${f}.jpg" alt="${n}" loading="lazy"><span>${n}</span></div>`).join('');
+$('#accGrid').innerHTML = ACC.map(([f, n]) => `<div class="acc__i"><img src="img/site/aks-${f}.webp" alt="${n}" loading="lazy"><span>${n}</span></div>`).join('');
 if (!RM) ScrollTrigger.batch('.acc__i', { start: 'top 90%', once: true, onEnter: b => gsap.from(b, { y: 60, opacity: 0, scale: .9, stagger: .05, duration: .9, ease: 'expo.out' }) });
 
 /* ---------- BAYİ OL ---------- */
@@ -608,5 +626,30 @@ if (!RM) {
   badge.addEventListener('pointermove', e => { const r = badge.getBoundingClientRect(); bx((e.clientX - r.left - r.width / 2) * .35); by((e.clientY - r.top - r.height / 2) * .35); });
   badge.addEventListener('pointerleave', () => { bx(0); by(0); });
 })();
+/* ---------- SSS (akordeon) ---------- */
+(() => {
+  const qs = $$('#faqList .qa');
+  const shut = q => {
+    const a = $('.qa__a', q);
+    if (RM) { q.open = false; return; }
+    gsap.fromTo(a, { height: a.offsetHeight }, { height: 0, duration: .5, ease: 'power3.inOut', onComplete: () => { q.open = false; a.style.height = ''; } });
+  };
+  qs.forEach(q => $('summary', q).addEventListener('click', e => {
+    e.preventDefault();
+    if (q.open) { shut(q); return; }
+    qs.forEach(o => o !== q && o.open && shut(o));
+    q.open = true;
+    if (RM) return;
+    const a = $('.qa__a', q);
+    gsap.fromTo(a, { height: 0 }, { height: 'auto', duration: .65, ease: 'expo.out', onComplete: () => { a.style.height = ''; ScrollTrigger.refresh(); } });
+    gsap.from($('p', a), { y: 16, opacity: 0, duration: .6, ease: 'expo.out', delay: .08 });
+  }));
+  if (!RM) gsap.from(qs, { y: 40, opacity: 0, stagger: .06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#faqList', start: 'top 85%' } });
+})();
+
+/* ---------- MODEL BAĞLANTISI (#model/<id>) ---------- */
+function openDeep() { const h = location.hash.match(/^#model\/([\w-]+)/); if (h && byId[h[1]] && !$('#sheet.is-open')) openSheet(h[1]); }
+addEventListener('hashchange', openDeep);
+if (RM) openDeep();
 addEventListener('load', () => ScrollTrigger.refresh());
 })();

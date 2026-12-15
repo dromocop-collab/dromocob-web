@@ -70,7 +70,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/1.jpg"
+     "img/urun/1.webp"
     ]
    },
    {
@@ -80,7 +80,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/21.jpg"
+     "img/urun/21.webp"
     ]
    }
   ],
@@ -160,7 +160,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/3.jpg"
+     "img/urun/3.webp"
     ]
    }
   ],
@@ -240,7 +240,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/2.jpg"
+     "img/urun/2.webp"
     ]
    },
    {
@@ -250,7 +250,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/28.jpg"
+     "img/urun/28.webp"
     ]
    }
   ],
@@ -326,7 +326,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/4.jpg"
+     "img/urun/4.webp"
     ]
    },
    {
@@ -336,7 +336,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/5.jpg"
+     "img/urun/5.webp"
     ]
    },
    {
@@ -346,7 +346,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/7.jpg"
+     "img/urun/7.webp"
     ]
    }
   ],
@@ -426,7 +426,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/6.jpg"
+     "img/urun/6.webp"
     ]
    },
    {
@@ -436,7 +436,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/8.jpg"
+     "img/urun/8.webp"
     ]
    }
   ],
@@ -516,7 +516,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/9.jpg"
+     "img/urun/9.webp"
     ]
    },
    {
@@ -526,7 +526,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/11.jpg"
+     "img/urun/11.webp"
     ]
    }
   ],
@@ -606,7 +606,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/10.jpg"
+     "img/urun/10.webp"
     ]
    }
   ],
@@ -686,7 +686,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/12.jpg"
+     "img/urun/12.webp"
     ]
    }
   ],
@@ -766,7 +766,7 @@ window.RUUT_MODELS=[
      "#7a5230"
     ],
     "imgs": [
-     "img/urun/13.jpg"
+     "img/urun/13.webp"
     ]
    },
    {
@@ -776,7 +776,7 @@ window.RUUT_MODELS=[
      "#7a5230"
     ],
     "imgs": [
-     "img/urun/14.jpg"
+     "img/urun/14.webp"
     ]
    }
   ],
@@ -856,7 +856,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/15.jpg"
+     "img/urun/15.webp"
     ]
    },
    {
@@ -866,7 +866,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/16.jpg"
+     "img/urun/16.webp"
     ]
    }
   ],
@@ -946,7 +946,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/17.jpg"
+     "img/urun/17.webp"
     ]
    }
   ],
@@ -1026,7 +1026,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/18.jpg"
+     "img/urun/18.webp"
     ]
    }
   ],
@@ -1106,7 +1106,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/19.jpg"
+     "img/urun/19.webp"
     ]
    }
   ],
@@ -1186,7 +1186,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/20.jpg"
+     "img/urun/20.webp"
     ]
    }
   ],
@@ -1266,7 +1266,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/22.jpg"
+     "img/urun/22.webp"
     ]
    }
   ],
@@ -1342,7 +1342,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/23.jpg"
+     "img/urun/23.webp"
     ]
    },
    {
@@ -1352,7 +1352,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/24.jpg"
+     "img/urun/24.webp"
     ]
    },
    {
@@ -1362,7 +1362,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/26.jpg"
+     "img/urun/26.webp"
     ]
    }
   ],
@@ -1442,7 +1442,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/25.jpg"
+     "img/urun/25.webp"
     ]
    },
    {
@@ -1452,7 +1452,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/27.jpg"
+     "img/urun/27.webp"
     ]
    }
   ],
@@ -1532,7 +1532,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/29.jpg"
+     "img/urun/29.webp"
     ]
    }
   ],
@@ -1612,7 +1612,7 @@ window.RUUT_MODELS=[
      "#7a5230"
     ],
     "imgs": [
-     "img/urun/30.jpg"
+     "img/urun/30.webp"
     ]
    },
    {
@@ -1622,7 +1622,7 @@ window.RUUT_MODELS=[
      "#7a5230"
     ],
     "imgs": [
-     "img/urun/32.jpg"
+     "img/urun/32.webp"
     ]
    }
   ],
@@ -1702,7 +1702,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/31.jpg"
+     "img/urun/31.webp"
     ]
    },
    {
@@ -1712,7 +1712,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/33.jpg"
+     "img/urun/33.webp"
     ]
    }
   ],
@@ -1796,7 +1796,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/34.jpg"
+     "img/urun/34.webp"
     ]
    }
   ],
@@ -1872,7 +1872,7 @@ window.RUUT_MODELS=[
      "#3a8a3c"
     ],
     "imgs": [
-     "img/urun/35.jpg"
+     "img/urun/35.webp"
     ]
    },
    {
@@ -1882,7 +1882,7 @@ window.RUUT_MODELS=[
      "#16181b"
     ],
     "imgs": [
-     "img/urun/36.jpg"
+     "img/urun/36.webp"
     ]
    }
   ],
@@ -1958,7 +1958,7 @@ window.RUUT_MODELS=[
      "#3a8a3c"
     ],
     "imgs": [
-     "img/urun/37.jpg"
+     "img/urun/37.webp"
     ]
    }
   ],
@@ -2034,7 +2034,7 @@ window.RUUT_MODELS=[
      "#16181b"
     ],
     "imgs": [
-     "img/urun/38.jpg"
+     "img/urun/38.webp"
     ]
    }
   ],
@@ -2110,7 +2110,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/39.jpg"
+     "img/urun/39.webp"
     ]
    }
   ],
@@ -2186,7 +2186,7 @@ window.RUUT_MODELS=[
      "#8b9096"
     ],
     "imgs": [
-     "img/urun/40.jpg"
+     "img/urun/40.webp"
     ]
    },
    {
@@ -2197,7 +2197,7 @@ window.RUUT_MODELS=[
      "#8b9096"
     ],
     "imgs": [
-     "img/urun/41.jpg"
+     "img/urun/41.webp"
     ]
    }
   ],
@@ -2264,7 +2264,7 @@ window.RUUT_MODELS=[
      "#ece0c4"
     ],
     "imgs": [
-     "img/urun/42.jpg"
+     "img/urun/42.webp"
     ]
    },
    {
@@ -2273,7 +2273,7 @@ window.RUUT_MODELS=[
      "#7a5230"
     ],
     "imgs": [
-     "img/urun/43.jpg"
+     "img/urun/43.webp"
     ]
    }
   ],
@@ -2328,7 +2328,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/44.jpg"
+     "img/urun/44.webp"
     ]
    },
    {
@@ -2337,7 +2337,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/45.jpg"
+     "img/urun/45.webp"
     ]
    }
   ],
@@ -2393,7 +2393,7 @@ window.RUUT_MODELS=[
      "#f2c230"
     ],
     "imgs": [
-     "img/urun/46.jpg"
+     "img/urun/46.webp"
     ]
    },
    {
@@ -2403,7 +2403,7 @@ window.RUUT_MODELS=[
      "#3a8a3c"
     ],
     "imgs": [
-     "img/urun/47.jpg"
+     "img/urun/47.webp"
     ]
    },
    {
@@ -2413,7 +2413,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/48.jpg"
+     "img/urun/48.webp"
     ]
    },
    {
@@ -2423,7 +2423,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/49.jpg"
+     "img/urun/49.webp"
     ]
    }
   ],
@@ -2478,7 +2478,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/50.jpg"
+     "img/urun/50.webp"
     ]
    },
    {
@@ -2487,7 +2487,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/51.jpg"
+     "img/urun/51.webp"
     ]
    }
   ],
@@ -2543,7 +2543,7 @@ window.RUUT_MODELS=[
      "#f2c230"
     ],
     "imgs": [
-     "img/urun/52.jpg"
+     "img/urun/52.webp"
     ]
    },
    {
@@ -2553,7 +2553,7 @@ window.RUUT_MODELS=[
      "#3a8a3c"
     ],
     "imgs": [
-     "img/urun/53.jpg"
+     "img/urun/53.webp"
     ]
    },
    {
@@ -2563,7 +2563,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/54.jpg"
+     "img/urun/54.webp"
     ]
    },
    {
@@ -2573,7 +2573,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/55.jpg"
+     "img/urun/55.webp"
     ]
    }
   ],
@@ -2628,7 +2628,7 @@ window.RUUT_MODELS=[
      "#b79ad8"
     ],
     "imgs": [
-     "img/urun/56.jpg"
+     "img/urun/56.webp"
     ]
    },
    {
@@ -2637,7 +2637,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/57.jpg"
+     "img/urun/57.webp"
     ]
    },
    {
@@ -2646,7 +2646,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/58.jpg"
+     "img/urun/58.webp"
     ]
    }
   ],
@@ -2714,7 +2714,7 @@ window.RUUT_MODELS=[
      "#c8262b"
     ],
     "imgs": [
-     "img/urun/75.jpg"
+     "img/urun/75.webp"
     ]
    }
   ],
@@ -2769,7 +2769,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/59.jpg"
+     "img/urun/59.webp"
     ]
    },
    {
@@ -2778,7 +2778,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/60.jpg"
+     "img/urun/60.webp"
     ]
    },
    {
@@ -2787,7 +2787,7 @@ window.RUUT_MODELS=[
      "#b79ad8"
     ],
     "imgs": [
-     "img/urun/61.jpg"
+     "img/urun/61.webp"
     ]
    }
   ],
@@ -2844,7 +2844,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/62.jpg"
+     "img/urun/62.webp"
     ]
    },
    {
@@ -2855,7 +2855,7 @@ window.RUUT_MODELS=[
      "#16181b"
     ],
     "imgs": [
-     "img/urun/63.jpg"
+     "img/urun/63.webp"
     ]
    },
    {
@@ -2866,7 +2866,7 @@ window.RUUT_MODELS=[
      "#16181b"
     ],
     "imgs": [
-     "img/urun/64.jpg"
+     "img/urun/64.webp"
     ]
    },
    {
@@ -2877,7 +2877,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/65.jpg"
+     "img/urun/65.webp"
     ]
    },
    {
@@ -2888,7 +2888,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/66.jpg"
+     "img/urun/66.webp"
     ]
    }
   ],
@@ -2945,7 +2945,7 @@ window.RUUT_MODELS=[
      "#b7d63a"
     ],
     "imgs": [
-     "img/urun/67.jpg"
+     "img/urun/67.webp"
     ]
    },
    {
@@ -2956,7 +2956,7 @@ window.RUUT_MODELS=[
      "#16181b"
     ],
     "imgs": [
-     "img/urun/68.jpg"
+     "img/urun/68.webp"
     ]
    },
    {
@@ -2967,7 +2967,7 @@ window.RUUT_MODELS=[
      "#16181b"
     ],
     "imgs": [
-     "img/urun/69.jpg"
+     "img/urun/69.webp"
     ]
    },
    {
@@ -2978,7 +2978,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/70.jpg"
+     "img/urun/70.webp"
     ]
    },
    {
@@ -2989,7 +2989,7 @@ window.RUUT_MODELS=[
      "#25b2b8"
     ],
     "imgs": [
-     "img/urun/71.jpg"
+     "img/urun/71.webp"
     ]
    }
   ],
@@ -3056,7 +3056,7 @@ window.RUUT_MODELS=[
      "#2457c5"
     ],
     "imgs": [
-     "img/urun/72.jpg"
+     "img/urun/72.webp"
     ]
    },
    {
@@ -3065,7 +3065,7 @@ window.RUUT_MODELS=[
      "#e8619a"
     ],
     "imgs": [
-     "img/urun/73.jpg"
+     "img/urun/73.webp"
     ]
    },
    {
@@ -3074,7 +3074,7 @@ window.RUUT_MODELS=[
      "#3a8a3c"
     ],
     "imgs": [
-     "img/urun/74.jpg"
+     "img/urun/74.webp"
     ]
    }
   ],
