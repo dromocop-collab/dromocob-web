@@ -1,0 +1,89 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+import type { Gorusme, Hareket, Nokta, Tur, Urun, Veri } from "@/lib/matara/tipler";
+import type { Cari } from "./hesap";
+import s from "./matara.module.css";
+
+export type Panel =
+  | { t: "nokta"; kayit?: Nokta }
+  | { t: "satis"; kayit?: Hareket; noktaId?: string }
+  | { t: "tahsilat"; kayit?: Hareket; noktaId?: string; tutar?: number }
+  | { t: "gorusme"; kayit?: Gorusme; noktaId?: string }
+  | { t: "urun"; kayit?: Urun }
+  | { t: "hizli" }
+  | { t: "ayarlar" }
+  | { t: "sifre" };
+
+export type Ctx = {
+  veri: Veri;
+  cari: Map<string, Cari>;
+  bugun: string;
+  kaydet: <T>(tur: Tur, kayit: Record<string, unknown>) => Promise<T | null>;
+  sil: (tur: Tur, id: string) => Promise<boolean>;
+  ac: (p: Panel | null) => void;
+  noktaAc: (id: string | null) => void;
+  mesaj: (m: string, hata?: boolean) => void;
+  mesgul: boolean;
+};
+
+export const MataraCtx = createContext<Ctx | null>(null);
+export function useMatara() {
+  const c = useContext(MataraCtx);
+  if (!c) throw new Error("MataraCtx yok");
+  return c;
+}
+
+/** Telefonda alttan açılan sayfa, geniş ekranda ortada pencere. */
+export function Sayfa({ baslik, kapat, children, alt }: { baslik: string; kapat: () => void; children: ReactNode; alt?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && kapat();
+    window.addEventListener("keydown", esc);
+    const eski = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    ref.current?.querySelector<HTMLElement>("input:not([type=hidden]),select,textarea")?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener("keydown", esc);
+      document.body.style.overflow = eski;
+    };
+  }, [kapat]);
+  return (
+    <div className={s.perde} onMouseDown={(e) => e.target === e.currentTarget && kapat()}>
+      <div className={s.sayfa} role="dialog" aria-modal="true" aria-label={baslik} ref={ref}>
+        <div className={s.sayfaBas}>
+          <span className={s.tutamak} aria-hidden />
+          <h2>{baslik}</h2>
+          <button type="button" className={s.ikonBtn} onClick={kapat} aria-label="Kapat">
+            <X size={20} />
+          </button>
+        </div>
+        <div className={s.sayfaIc}>{children}</div>
+        {alt ? <div className={s.sayfaAlt}>{alt}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+export function Alan({ etiket, children, ipucu, genis }: { etiket: string; children: ReactNode; ipucu?: string; genis?: boolean }) {
+  return (
+    <label className={`${s.alan} ${genis ? s.genis : ""}`}>
+      <span className={s.alanAd}>{etiket}</span>
+      {children}
+      {ipucu ? <span className={s.ipucu}>{ipucu}</span> : null}
+    </label>
+  );
+}
+
+export function Secenek<T extends string>({ deger, secenekler, degis, kucuk }: { deger: T; secenekler: { id: T; ad: string }[]; degis: (v: T) => void; kucuk?: boolean }) {
+  return (
+    <div className={`${s.secenek} ${kucuk ? s.secenekKucuk : ""}`} role="radiogroup">
+      {secenekler.map((o) => (
+        <button key={o.id} type="button" role="radio" aria-checked={deger === o.id} className={deger === o.id ? s.secili : ""} onClick={() => degis(o.id)}>
+          {o.ad}
+        </button>
+      ))}
+    </div>
+  );
+}

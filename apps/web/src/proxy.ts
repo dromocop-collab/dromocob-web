@@ -54,6 +54,10 @@ const LIMITS: { pattern: string; limit: number; windowMs: number }[] = [
   // 💳 Ödeme başlatma — dikkatli
   { pattern: "/api/payments/start", limit: 15, windowMs: 60_000 },
 
+  // 🔒 Matara paneli girişi (ayrıca Firestore'da IP başına kilit var)
+  { pattern: "/api/matara/giris", limit: 10, windowMs: 60_000 },
+  { pattern: "/api/matara/", limit: 240, windowMs: 60_000 },
+
   // Genel API fallback
   { pattern: "/api/", limit: 60, windowMs: 60_000 },
 ];

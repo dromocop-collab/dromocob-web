@@ -17,6 +17,11 @@ const nextConfig = {
         source: `/${ad}/:path*`,
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       })),
+      // Matara saha defteri (şifreli iç uygulama): dizine girmez. Sayfa kabuğu veri içermez, veriler oturumlu API'den gelir.
+      {
+        source: "/matara/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
       {
         source: "/(.*)",
         headers: [

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BarChart3, Check, Cookie, Megaphone, Settings2, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import s from "./CookieConsent.module.css";
 
 const COOKIE_KEY = "nci_cookie_consent";
@@ -31,12 +32,15 @@ export default function CookieConsent() {
     } catch { return; }
   }, []);
 
+  const pathname = usePathname();
+
   const save = (nextAnalytics: boolean, nextMarketing: boolean) => {
     persist(nextAnalytics, nextMarketing);
     setVisible(false);
   };
 
-  if (!visible) return null;
+  // Matara saha defteri ayrı bir uygulama; site çerez bildirimi orada çıkmaz.
+  if (!visible || pathname?.startsWith("/matara")) return null;
 
   return (
     <div className={s.shell} role="region" aria-label="Çerez tercihleri">

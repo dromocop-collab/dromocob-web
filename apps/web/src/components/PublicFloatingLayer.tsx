@@ -8,7 +8,7 @@ import OpeningPopup from "@/components/OpeningPopup";
 export default function PublicFloatingLayer() {
   const pathname = usePathname();
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/matara")) return null;
 
   return (
     <>
