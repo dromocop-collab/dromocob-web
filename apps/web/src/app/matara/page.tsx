@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
+// Kabuk her açılışta sunucudan taze gelsin: önbellekteki (stale-while-revalidate) eski kabuk,
+// ana ekran uygulamasında eski ve hatalı JS'in yıllarca çalışmaya devam etmesine yol açıyordu.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#5a1a2b",
   width: "device-width",

@@ -52,7 +52,13 @@ export function Sayfa({ baslik, kapat, children, alt }: { baslik: string; kapat:
     window.addEventListener("keydown", esc);
     const eski = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    ref.current?.querySelector<HTMLElement>("input:not([type=hidden]),select,textarea")?.focus({ preventScroll: true });
+    // Otomatik odak yalnız fare/klavyeli ekranda ve yalnız yazı alanına. Dokunmatik ekranda (iPhone)
+    // odak, açılır seçiciyi ya da klavyeyi kendiliğinden açıp formun üstünü kapatıyordu.
+    if (window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) {
+      ref.current
+        ?.querySelector<HTMLElement>("input:not([type=hidden]):not([type=date]):not([type=checkbox]):not([type=radio]),textarea")
+        ?.focus({ preventScroll: true });
+    }
     return () => {
       window.removeEventListener("keydown", esc);
       document.body.style.overflow = eski;
