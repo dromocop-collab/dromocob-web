@@ -2,7 +2,7 @@ import "server-only";
 import type { QuerySnapshot } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase.admin";
 import { TOHUM } from "./tohum";
-import { DURUMLAR, YONTEMLER } from "./tipler";
+import { DURUMLAR, EVRAK_DURUMLARI, YONTEMLER } from "./tipler";
 import type { Gorusme, Hareket, Kalem, Nokta, Tur, Urun, Veri } from "./tipler";
 
 const KOLEKSIYON: Record<Tur, string> = {
@@ -84,6 +84,8 @@ function hareketTemizle(v: Record<string, unknown>): Omit<Hareket, "id" | "olust
     tutar = Math.round(brut * (1 - iskonto / 100) * 100) / 100;
   }
   const yontem = YONTEMLER.some((y) => y.id === v.yontem) ? (v.yontem as Hareket["yontem"]) : tip === "tahsilat" ? "nakit" : "";
+  const evrak = tip === "tahsilat" && (yontem === "cek" || yontem === "senet");
+  const evrakDurum: Hareket["evrakDurum"] = evrak && EVRAK_DURUMLARI.some((d) => d.id === v.evrakDurum) ? (v.evrakDurum as Hareket["evrakDurum"]) : "";
   return {
     tip,
     noktaId: yazi(v.noktaId, 40),
@@ -94,7 +96,11 @@ function hareketTemizle(v: Record<string, unknown>): Omit<Hareket, "id" | "olust
     vade: tip === "satis" ? tarih(v.vade) : "",
     belgeNo: yazi(v.belgeNo, 40),
     yontem: tip === "tahsilat" ? yontem : "",
-    cekVade: tip === "tahsilat" && (yontem === "cek" || yontem === "senet") ? tarih(v.cekVade) : "",
+    cekVade: evrak ? tarih(v.cekVade) : "",
+    // Çek/senet durumu: portföyde → tahsil / ciro / karşılıksız. Eski kayıtlarda alan yok (= portföyde).
+    evrakDurum,
+    evrakTarih: evrakDurum && evrakDurum !== "portfoy" ? tarih(v.evrakTarih) : "",
+    ciroKime: evrakDurum === "ciro" ? yazi(v.ciroKime, 120) : "",
     not: yazi(v.not, 1000),
   };
 }

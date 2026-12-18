@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Banknote, Download, KeyRound, LogOut, Minus, NotebookPen, Plus, Printer, Receipt, Store, Trash2, Wine } from "lucide-react";
+import { Banknote, Download, KeyRound, LogOut, Minus, NotebookPen, Plus, Printer, Receipt, ScrollText, Send, Store, Trash2, Wine } from "lucide-react";
 import { DURUMLAR, URUN_TURLERI, YONTEMLER } from "@/lib/matara/tipler";
 import type { Durum, Gorusme, Hareket, Kalem, Nokta, OdemeSekli, TahsilatYontemi, Urun } from "@/lib/matara/tipler";
 import { Alan, Sayfa, Secenek, useMatara, type Panel } from "./baglam";
-import { BOS_CARI, birimFiyat, gunEkle, sayiOku, tl } from "./hesap";
+import { BOS_CARI, birimFiyat, evrakMi, gecerliTahsilat, gunEkle, sayiOku, tarihYaz, tl } from "./hesap";
+import { acikSatislar, dagilimOnizle, makbuzMetni, paylas } from "./alacak";
 import s from "./matara.module.css";
 
 const yaziSayi = (n: number) => (n ? String(n).replace(".", ",") : "");
@@ -308,7 +309,7 @@ export function SatisFormu({ kayit, noktaId }: { kayit?: Hareket; noktaId?: stri
 
 // ── Tahsilat ──
 export function TahsilatFormu({ kayit, noktaId, tutar: ilkTutar }: { kayit?: Hareket; noktaId?: string; tutar?: number }) {
-  const { cari, bugun, kaydet, sil, ac } = useMatara();
+  const { veri, cari, bugun, kaydet, sil, ac, mesaj, yazdir } = useMatara();
   const [nId, setNId] = useState(kayit?.noktaId || noktaId || "");
   const [tarih, setTarih] = useState(kayit?.tarih || bugun);
   const [tutar, setTutar] = useState(yaziSayi(kayit?.tutar || ilkTutar || 0));
@@ -317,15 +318,35 @@ export function TahsilatFormu({ kayit, noktaId, tutar: ilkTutar }: { kayit?: Har
   const [belgeNo, setBelgeNo] = useState(kayit?.belgeNo || "");
   const [not, setNot] = useState(kayit?.not || "");
   const c = cari.get(nId) || BOS_CARI;
-  const bakiye = c.bakiye + (kayit && kayit.noktaId === nId ? kayit.tutar : 0);
+  const n = veri.noktalar.find((x) => x.id === nId);
+  // Düzenlenen kayıt bakiyeden zaten düşülmüş olabilir: onu geri ekleyerek "alınabilecek" tutarı bul.
+  const bakiye = Math.round((c.bakiye + (kayit && kayit.noktaId === nId && gecerliTahsilat(kayit) ? kayit.tutar : 0)) * 100) / 100;
+  const acik = useMemo(() => (nId && !kayit ? acikSatislar(veri, c, nId) : []), [veri, c, nId, kayit]);
+  const geciken = Math.round(acik.filter((a) => (a.h.vade || a.h.tarih) < bugun).reduce((t, a) => t + a.kalan, 0) * 100) / 100;
+  const sayi = sayiOku(tutar);
+  const onizleme = useMemo(() => (acik.length && sayi > 0 ? dagilimOnizle(acik, sayi) : null), [acik, sayi]);
+  const gercekPay = kayit ? c.dagilim.get(kayit.id) || [] : [];
+  const evrak = yontem === "cek" || yontem === "senet";
 
   async function gonder(e: FormEvent) {
     e.preventDefault();
     if (!nId) return;
-    if (sayiOku(tutar) <= 0) return window.alert("Tutarı yazın.");
-    const r = await kaydet("hareket", { ...(kayit ? { id: kayit.id } : {}), tip: "tahsilat", noktaId: nId, tarih, tutar: sayiOku(tutar), yontem, cekVade, belgeNo, not });
-    if (r) ac(null);
+    if (sayi <= 0) return window.alert("Tutarı yazın.");
+    if (evrak && !cekVade) return window.alert(`${yontem === "cek" ? "Çek" : "Senet"} vadesini girin.`);
+    // Kayıt tümüyle yeniden yazılır: evrak durumu (ciro, tahsil, karşılıksız) korunmalı.
+    const evrakAlan = evrak && kayit ? { evrakDurum: kayit.evrakDurum || "", evrakTarih: kayit.evrakTarih || "", ciroKime: kayit.ciroKime || "" } : {};
+    const r = await kaydet<Hareket>("hareket", { ...(kayit ? { id: kayit.id } : {}), tip: "tahsilat", noktaId: nId, tarih, tutar: sayi, yontem, cekVade: evrak ? cekVade : "", belgeNo, not, ...evrakAlan });
+    if (!r) return;
+    ac(null);
+    mesaj(kayit ? "Tahsilat güncellendi." : `${tl(sayi)} tahsilat kaydedildi.`, false, { ad: "Makbuz", fn: () => yazdir({ t: "makbuz", id: r.id }) });
   }
+
+  const cip = (ad: string, deger: number) =>
+    deger > 0 ? (
+      <button key={ad} type="button" className={`${s.cip} ${Math.abs(sayi - deger) < 0.005 ? s.cipSecili : ""}`} onClick={() => setTutar(yaziSayi(deger))}>
+        {ad} <b>{tl(deger)}</b>
+      </button>
+    ) : null;
 
   return (
     <Sayfa
@@ -341,23 +362,52 @@ export function TahsilatFormu({ kayit, noktaId, tutar: ilkTutar }: { kayit?: Har
           <div className={`${s.genis} ${s.bakiyeSerit}`}>
             <span>Bakiye <b>{tl(bakiye)}</b></span>
             {c.geciken > 0 ? <span className={s.kirmizi}>Vadesi geçen {tl(c.geciken)}</span> : null}
-            {bakiye > 0 ? (
-              <button type="button" className={s.metinBtn} onClick={() => setTutar(yaziSayi(bakiye))}>Tamamını al</button>
-            ) : null}
+          </div>
+        ) : null}
+        {!kayit && bakiye > 0 ? (
+          <div className={`${s.genis} ${s.cipler}`}>
+            {cip("Tamamı", bakiye)}
+            {geciken > 0 && geciken < bakiye ? cip("Vadesi geçen", geciken) : null}
+            {acik.length > 1 ? cip("En eski satış", acik[0].kalan) : null}
           </div>
         ) : null}
         <Alan etiket="Tutar (₺)" genis>
           <input className={`${s.girdi} ${s.buyukGirdi}`} inputMode="decimal" value={tutar} onChange={(e) => setTutar(e.target.value)} placeholder="0" required />
         </Alan>
+        {onizleme ? (
+          <div className={`${s.genis} ${s.dusum}`} aria-live="polite">
+            <small>Bu tahsilat şu satışlara düşer</small>
+            <ul>
+              {onizleme.sonuc.map((d) => (
+                <li key={d.h.id}>
+                  <span>{tarihYaz(d.h.tarih)} satışı{d.h.belgeNo ? ` · ${d.h.belgeNo}` : ""}{d.kapanir ? <em className={s.yesil}> kapanır</em> : <em> {tl(d.kalan - d.dusen)} kalır</em>}</span>
+                  <b>{tl(d.dusen)}</b>
+                </li>
+              ))}
+              {onizleme.avans > 0 ? <li><span>Bakiyeden fazla: <em>avans olarak kalır</em></span><b>{tl(onizleme.avans)}</b></li> : null}
+            </ul>
+          </div>
+        ) : null}
+        {kayit && gercekPay.length ? (
+          <div className={`${s.genis} ${s.dusum}`}>
+            <small>Kapattığı satışlar</small>
+            <ul>
+              {gercekPay.map((p) => {
+                const sh = veri.hareketler.find((x) => x.id === p.satisId);
+                return <li key={p.satisId}><span>{sh ? `${tarihYaz(sh.tarih)} satışı${sh.belgeNo ? ` · ${sh.belgeNo}` : ""}` : "Satış"}</span><b>{tl(p.tutar)}</b></li>;
+              })}
+            </ul>
+          </div>
+        ) : null}
         <Alan etiket="Ödeme yöntemi" genis>
           <Secenek deger={yontem} degis={setYontem} secenekler={YONTEMLER} kucuk />
         </Alan>
         <Alan etiket="Tarih">
           <input type="date" className={s.girdi} value={tarih} onChange={(e) => setTarih(e.target.value)} required />
         </Alan>
-        {yontem === "cek" || yontem === "senet" ? (
+        {evrak ? (
           <Alan etiket={yontem === "cek" ? "Çek vadesi" : "Senet vadesi"}>
-            <input type="date" className={s.girdi} value={cekVade} onChange={(e) => setCekVade(e.target.value)} />
+            <input type="date" className={s.girdi} value={cekVade} onChange={(e) => setCekVade(e.target.value)} required />
           </Alan>
         ) : null}
         <Alan etiket={yontem === "cek" ? "Çek no / banka" : "Dekont / makbuz no"}>
@@ -366,12 +416,18 @@ export function TahsilatFormu({ kayit, noktaId, tutar: ilkTutar }: { kayit?: Har
         <Alan etiket="Not" genis>
           <input className={s.girdi} value={not} onChange={(e) => setNot(e.target.value)} />
         </Alan>
+        {kayit ? (
+          <div className={`${s.genis} ${s.dugmeSira}`}>
+            <button type="button" className={s.ikinciBtn} onClick={() => yazdir({ t: "makbuz", id: kayit.id })}><Printer size={16} /> Makbuz yazdır</button>
+            <button type="button" className={s.ikinciBtn} onClick={() => paylas(makbuzMetni(kayit, n, c), n?.telefon)}><Send size={16} /> Makbuzu gönder</button>
+            {evrakMi(kayit) ? <button type="button" className={s.ikinciBtn} onClick={() => ac({ t: "evrak", kayit })}><ScrollText size={16} /> Evrak durumu</button> : null}
+          </div>
+        ) : null}
       </form>
     </Sayfa>
   );
 }
 
-// ── Görüşme ──
 export function GorusmeFormu({ kayit, noktaId }: { kayit?: Gorusme; noktaId?: string }) {
   const { veri, bugun, kaydet, sil, ac } = useMatara();
   const [nId, setNId] = useState(kayit?.noktaId || noktaId || "");
@@ -500,7 +556,7 @@ export function HizliMenu() {
 }
 
 // ── Ayarlar ──
-export function Ayarlar({ cikis, yazdir, csv }: { cikis: () => void; yazdir: (t: "rapor" | "alacak" | "fiyat") => void; csv: (t: "nokta" | "hareket") => void }) {
+export function Ayarlar({ cikis, yazdir, csv }: { cikis: () => void; yazdir: (t: "rapor" | "alacak" | "fiyat") => void; csv: (t: "nokta" | "hareket" | "alacak") => void }) {
   const { ac } = useMatara();
   const satir = (ikon: ReactNode, ad: string, alt: string, fn: () => void) => (
     <button type="button" className={s.hizliOge} onClick={fn}>
@@ -516,11 +572,12 @@ export function Ayarlar({ cikis, yazdir, csv }: { cikis: () => void; yazdir: (t:
       <div className={s.hizliListe}>
         <h3 className={s.listeBaslik}>Yazdır / PDF</h3>
         {satir(<Printer size={20} />, "Noktalar: sezon durumu", "Duruma göre gruplu liste, notlar ve bakiyeler", () => yazdir("rapor"))}
-        {satir(<Printer size={20} />, "Alacak listesi", "Bakiyesi olan noktalar, vadesi geçenler önce", () => yazdir("alacak"))}
+        {satir(<Printer size={20} />, "Alacak yaşlandırma", "Bakiyesi olan noktalar, gün dilimleri ve risk", () => yazdir("alacak"))}
         {satir(<Printer size={20} />, "Fiyat listesi", "Satıştaki ürünler ve liste fiyatları", () => yazdir("fiyat"))}
         <h3 className={s.listeBaslik}>Excel (CSV)</h3>
         {satir(<Download size={20} />, "Noktalar", "Bilgiler, durum, bakiye", () => csv("nokta"))}
         {satir(<Download size={20} />, "Satış ve tahsilatlar", "Tüm hareketler", () => csv("hareket"))}
+        {satir(<Download size={20} />, "Alacak yaşlandırma", "Nokta başına gün dilimleri ve risk", () => csv("alacak"))}
         <h3 className={s.listeBaslik}>Hesap</h3>
         {satir(<KeyRound size={20} />, "Şifreyi değiştir", "Diğer cihazlardaki oturumlar kapanır", () => ac({ t: "sifre" }))}
         {satir(<LogOut size={20} />, "Çıkış yap", "Bu cihazda oturumu kapat", cikis)}

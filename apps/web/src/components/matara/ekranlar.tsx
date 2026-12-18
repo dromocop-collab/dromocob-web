@@ -2,15 +2,17 @@
 
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle, Banknote, CalendarDays, Check, CircleCheck, ChevronLeft, ChevronRight, MapPin, MessageCircle, NotebookPen,
-  Pencil, Phone, Plus, Printer, Receipt, ScrollText, Search, Share2, Store, TrendingUp, Wallet, Wine,
+  AlertTriangle, Ban, Banknote, CalendarDays, Check, CircleCheck, ChevronLeft, ChevronRight, FileText, HandCoins, MapPin, MessageCircle, NotebookPen,
+  Pencil, Phone, Plus, Printer, Receipt, ScrollText, Search, Store, TrendingUp, Wallet, Wine,
 } from "lucide-react";
-import { DURUMLAR, YONTEMLER } from "@/lib/matara/tipler";
+import { DURUMLAR } from "@/lib/matara/tipler";
 import type { Durum, Hareket, Nokta } from "@/lib/matara/tipler";
 import { useMatara } from "./baglam";
 import { MahzenDesen } from "./desen";
 import { useSayac } from "./hareket";
-import { BOS_CARI, OLAY_AD, ajanda, ara, ayAdi, ekstre, gunEkle, goreceli, tarihYaz, tl, tlKisa, type Olay } from "./hesap";
+import { BOS_CARI, OLAY_AD, RISK_AD, RISK_SIRA, ajanda, ara, ayAdi, ekstre, evrakDurumu, evrakMi, gecerliTahsilat, gunEkle, gunFarki, goreceli, tarihYaz, tl, tlKisa, type Cari, type Olay } from "./hesap";
+import { acikSatislar, telLink, waLink, yontemAd } from "./alacak";
+import { EvrakEtiket, HatirlatBtn, Rapor, RiskEtiket, YasOzet, type AlacakGorunum } from "./alacakEkran";
 import s from "./matara.module.css";
 
 export const durumAd = (d: Durum) => DURUMLAR.find((x) => x.id === d)?.kisa || d;
@@ -19,16 +21,7 @@ export function DurumEtiket({ d }: { d: Durum }) {
   return <span className={`${s.etiket} ${s[`d_${d}`]}`}>{durumAd(d)}</span>;
 }
 
-const yontemAd = (y: string) => YONTEMLER.find((x) => x.id === y)?.ad || "";
-
-function telLink(tel: string) {
-  const r = tel.replace(/\D/g, "");
-  return r.startsWith("0") ? `+9${r}` : r.startsWith("90") ? `+${r}` : r ? `+90${r}` : "";
-}
-function waLink(tel: string, metin?: string) {
-  const r = telLink(tel).replace("+", "");
-  return r ? `https://wa.me/${r}${metin ? `?text=${encodeURIComponent(metin)}` : ""}` : "";
-}
+export type Git = (sekme: "noktalar" | "hareketler" | "ajanda" | "alacak", opt?: { durum?: Durum; alacak?: AlacakGorunum }) => void;
 
 function hareketBaslik(h: Hareket) {
   if (h.tip === "tahsilat") return `Tahsilat · ${yontemAd(h.yontem)}`;
@@ -40,21 +33,23 @@ function hareketBaslik(h: Hareket) {
 }
 
 // ── Özet ──
-export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda", durum?: Durum) => void }) {
+export function Ozet({ git }: { git: Git }) {
   const { veri, cari, bugun, ac, noktaAc } = useMatara();
   const ay = bugun.slice(0, 7);
   const toplam = useMemo(() => {
     let alacak = 0, geciken = 0, gecikenSayi = 0;
+    const yas = [0, 0, 0, 0, 0];
     for (const c of cari.values()) {
       if (c.bakiye > 0) alacak += c.bakiye;
       if (c.geciken > 0) { geciken += c.geciken; gecikenSayi++; }
+      c.yas.forEach((x: number, i: number) => (yas[i] += x));
     }
     const buAy = veri.hareketler.filter((h) => h.tarih.startsWith(ay));
     const satis = buAy.filter((h) => h.tip === "satis").reduce((t, h) => t + h.tutar, 0);
-    const tahsilat = buAy.filter((h) => h.tip === "tahsilat").reduce((t, h) => t + h.tutar, 0);
+    const tahsilat = buAy.filter(gecerliTahsilat).reduce((t, h) => t + h.tutar, 0);
     const sise = buAy.filter((h) => h.tip === "satis").reduce((t, h) => t + h.kalemler.reduce((x, k) => x + k.adet, 0), 0);
-    const portfoy = veri.hareketler.filter((h) => h.tip === "tahsilat" && h.cekVade && h.cekVade >= bugun);
-    return { alacak, geciken, gecikenSayi, satis, tahsilat, sise, portfoy: portfoy.reduce((t, h) => t + h.tutar, 0), portfoySayi: portfoy.length };
+    const portfoy = veri.hareketler.filter((h) => evrakMi(h) && evrakDurumu(h) === "portfoy");
+    return { alacak, geciken, gecikenSayi, satis, tahsilat, sise, yas, portfoy: portfoy.reduce((t, h) => t + h.tutar, 0), portfoySayi: portfoy.length, vadesiGelen: portfoy.filter((h) => h.cekVade && h.cekVade <= bugun).length };
   }, [veri.hareketler, cari, ay, bugun]);
 
   const sayim = DURUMLAR.map((d) => ({ ...d, n: veri.noktalar.filter((n) => n.durum === d.id).length })).filter((d) => d.n > 0);
@@ -63,7 +58,7 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
   const borclular = veri.noktalar
     .map((n) => ({ n, c: cari.get(n.id) || BOS_CARI }))
     .filter((x) => x.c.bakiye > 0)
-    .sort((a, b) => b.c.geciken - a.c.geciken || b.c.bakiye - a.c.bakiye)
+    .sort((a, b) => RISK_SIRA[b.c.risk] - RISK_SIRA[a.c.risk] || b.c.geciken - a.c.geciken || b.c.bakiye - a.c.bakiye)
     .slice(0, 5);
   const son = [...veri.hareketler].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.olusturma - a.olusturma).slice(0, 5);
   const ad = new Map(veri.noktalar.map((n) => [n.id, n]));
@@ -84,7 +79,7 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
           <b>{tl(sAlacak)}</b>
           <small>{acikNokta ? `${acikNokta} noktada açık bakiye` : "Açık bakiye yok, tüm hesaplar kapalı"}</small>
         </div>
-        <button type="button" className={`${s.kpi} ${toplam.geciken ? s.kpiUyari : s.kpiIyi}`} onClick={() => git("ajanda")}>
+        <button type="button" className={`${s.kpi} ${toplam.geciken ? s.kpiUyari : s.kpiIyi}`} onClick={() => git("alacak")}>
           <span className={s.kpiBaslik}><i className={s.kpiIkon}><AlertTriangle size={14} /></i>Vadesi geçen</span>
           <b>{tl(sGeciken)}</b>
           {toplam.gecikenSayi ? <small>{toplam.gecikenSayi} nokta</small> : <small className={s.kpiRozet}><CircleCheck size={13} /> Gecikme yok</small>}
@@ -99,10 +94,10 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
           <b>{tlKisa(sTahsilat)}</b>
           {toplam.tahsilat ? <small>Bu ay alınan</small> : <small className={s.davet}><Plus size={13} /> Bu ay tahsilat yok · al</small>}
         </button>
-        <button type="button" className={`${s.kpi} ${toplam.portfoy ? "" : s.kpiBos}`} onClick={() => git("ajanda")}>
+        <button type="button" className={`${s.kpi} ${toplam.portfoy ? "" : s.kpiBos}`} onClick={() => git("alacak", { alacak: "evrak" })}>
           <span className={s.kpiBaslik}><i className={`${s.kpiIkon} ${s.kpiIkonAmber}`}><ScrollText size={14} /></i>Çek / senet</span>
           <b>{tlKisa(sPortfoy)}</b>
-          <small>{toplam.portfoySayi ? `${toplam.portfoySayi} evrak vadesini bekliyor` : "Bekleyen evrak yok"}</small>
+          <small>{toplam.vadesiGelen ? <span className={s.kirmizi}>{toplam.vadesiGelen} evrakın vadesi geldi · durumunu işaretle</span> : toplam.portfoySayi ? `${toplam.portfoySayi} evrak portföyde` : "Portföyde evrak yok"}</small>
         </button>
       </section>
 
@@ -116,7 +111,7 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
         </div>
         <div className={s.dagilimListe}>
           {sayim.map((d) => (
-            <button key={d.id} type="button" onClick={() => git("noktalar", d.id)}>
+            <button key={d.id} type="button" onClick={() => git("noktalar", { durum: d.id })}>
               <i className={s[`b_${d.id}`]} />
               <span>{d.kisa}</span>
               <b>{d.n}</b>
@@ -137,7 +132,9 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
         <section className={s.kart}>
           <div className={s.kartBas}>
             <h2><i className={s.baslikIkon}><Banknote size={15} /></i>Tahsilat bekleyenler</h2>
+            {borclular.length ? <button type="button" className={s.metinBtn} onClick={() => git("alacak")}>Alacaklar <ChevronRight size={16} /></button> : null}
           </div>
+          {borclular.length ? <YasOzet yas={toplam.yas} /> : null}
           {borclular.length ? (
             <ul className={s.satirListe}>
               {borclular.map(({ n, c }) => (
@@ -147,7 +144,10 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
                       <b>{n.ad}</b>
                       <small className={c.geciken ? s.kirmizi : ""}>{c.geciken ? `${tl(c.geciken)} vadesi geçti · ${tarihYaz(c.enEskiGecikme)}'den beri` : `Son hareket ${tarihYaz(c.sonHareket)}`}</small>
                     </span>
-                    <b className={s.tutar}>{tl(c.bakiye)}</b>
+                    <span className={s.satirSag}>
+                      <b className={s.tutar}>{tl(c.bakiye)}</b>
+                      <RiskEtiket r={c.risk} kisa />
+                    </span>
                   </button>
                 </li>
               ))}
@@ -188,6 +188,7 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
 function HareketSatir({ h, nokta, bakiye }: { h: Hareket; nokta?: Nokta; bakiye?: number }) {
   const { ac } = useMatara();
   const satis = h.tip === "satis";
+  const karsiliksiz = !gecerliTahsilat(h) && !satis;
   return (
     <button type="button" className={s.satir} onClick={() => ac(satis ? { t: "satis", kayit: h } : { t: "tahsilat", kayit: h })}>
       <span className={`${s.hIkon} ${satis ? s.hSatis : s.hTahsilat}`}>{satis ? <Receipt size={17} /> : <Banknote size={17} />}</span>
@@ -200,9 +201,10 @@ function HareketSatir({ h, nokta, bakiye }: { h: Hareket; nokta?: Nokta; bakiye?
           {h.cekVade ? ` · vade ${tarihYaz(h.cekVade)}` : ""}
           {h.belgeNo ? ` · ${h.belgeNo}` : ""}
         </small>
+        {evrakMi(h) ? <span className={s.satirEtiket}><EvrakEtiket h={h} /></span> : null}
       </span>
       <span className={s.satirSag}>
-        <b className={satis ? s.tutar : s.yesil}>{satis ? "" : "−"}{tl(h.tutar)}</b>
+        <b className={`${satis ? s.tutar : s.yesil} ${karsiliksiz ? s.ustuCizili : ""}`}>{satis ? "" : "−"}{tl(h.tutar)}</b>
         {bakiye !== undefined ? <small>Bakiye {tl(bakiye)}</small> : null}
       </span>
     </button>
@@ -241,7 +243,7 @@ function OlayListe({ olaylar }: { olaylar: Olay[] }) {
 }
 
 // ── Noktalar ──
-type Siralama = "no" | "ad" | "bakiye";
+type Siralama = "no" | "ad" | "bakiye" | "risk";
 
 export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum: (d: Durum | "hepsi") => void }) {
   const { veri, cari, noktaAc, ac, bugun } = useMatara();
@@ -257,7 +259,10 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
       .filter((n) => !bolge || n.bolge === bolge)
       .filter((n) => !aq || ara(`${n.ad} ${n.bolge} ${n.yetkili} ${n.no}`).includes(aq))
       .sort((a, b) =>
-        sira === "ad" ? a.ad.localeCompare(b.ad, "tr") : sira === "bakiye" ? (cari.get(b.id)?.bakiye || 0) - (cari.get(a.id)?.bakiye || 0) : a.no - b.no
+        sira === "ad" ? a.ad.localeCompare(b.ad, "tr")
+          : sira === "bakiye" ? (cari.get(b.id)?.bakiye || 0) - (cari.get(a.id)?.bakiye || 0)
+          : sira === "risk" ? RISK_SIRA[(cari.get(b.id) || BOS_CARI).risk as Cari["risk"]] - RISK_SIRA[(cari.get(a.id) || BOS_CARI).risk as Cari["risk"]] || (cari.get(b.id)?.geciken || 0) - (cari.get(a.id)?.geciken || 0)
+          : a.no - b.no
       );
   }, [veri.noktalar, durum, bolge, q, sira, cari]);
 
@@ -276,6 +281,7 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
           <option value="no">Sıra no</option>
           <option value="ad">Ada göre</option>
           <option value="bakiye">Bakiyeye göre</option>
+          <option value="risk">Riske göre</option>
         </select>
       </div>
       <div className={s.filtreSerit} role="tablist">
@@ -334,8 +340,8 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
 }
 
 // ── Nokta ayrıntısı ──
-export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id: string) => void }) {
-  const { veri, cari, ac, noktaAc, kaydet, mesgul } = useMatara();
+export function NoktaDetay({ id }: { id: string }) {
+  const { veri, cari, ac, noktaAc, kaydet, mesgul, bugun } = useMatara();
   const n = veri.noktalar.find((x) => x.id === id);
   const [sekme, setSekme] = useState<"hesap" | "gorusme" | "fiyat" | "bilgi">("hesap");
   const [fiyatlar, setFiyatlar] = useState<Record<string, string>>(() =>
@@ -344,22 +350,13 @@ export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id
   if (!n) return null;
   const c = cari.get(n.id) || BOS_CARI;
   const satirlar = ekstre(veri.hareketler, n.id).reverse();
+  const acik = acikSatislar(veri, c, n.id);
   const notlar = veri.gorusmeler.filter((g) => g.noktaId === n.id).sort((a, b) => b.tarih.localeCompare(a.tarih) || b.olusturma - a.olusturma);
   const urunler = veri.urunler.filter((u) => u.aktif).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const tel = telLink(n.telefon);
 
-  const ekstreMetin = () => {
-    const son = ekstre(veri.hareketler, n.id).slice(-12);
-    const satir = son.map(({ h, bakiye }) => `${tarihYaz(h.tarih)}  ${h.tip === "satis" ? "Satış" : "Tahsilat"}  ${h.tip === "satis" ? "" : "-"}${tl(h.tutar)}  → ${tl(bakiye)}`);
-    return `Merhaba, Matara Wine Cellar hesap özetiniz:\n\n${satir.join("\n")}\n\nGüncel bakiye: ${tl(c.bakiye)}${c.geciken ? `\nVadesi geçen: ${tl(c.geciken)}` : ""}\n\nTeşekkürler.`;
-  };
-  async function paylas() {
-    const metin = ekstreMetin();
-    const wa = waLink(n!.telefon, metin);
-    if (wa) window.open(wa, "_blank", "noopener");
-    else if (navigator.share) await navigator.share({ text: metin }).catch(() => undefined);
-    else await navigator.clipboard.writeText(metin);
-  }
+  // "Bu satışa kadar kapat": FIFO ile birebir, en eski açıktan bu satıra kadarki toplam.
+  const kadar = (i: number) => Math.round(acik.slice(0, i + 1).reduce((t, x) => t + x.kalan, 0) * 100) / 100;
   async function fiyatKaydet() {
     const ozel: Record<string, number> = {};
     for (const [k, v] of Object.entries(fiyatlar)) {
@@ -403,7 +400,7 @@ export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id
             <MessageCircle size={19} /> WhatsApp
           </a>
           <button type="button" className={s.eylem} onClick={() => ac({ t: "satis", noktaId: n.id })}><Receipt size={19} /> Satış</button>
-          <button type="button" className={s.eylem} onClick={() => ac({ t: "tahsilat", noktaId: n.id, tutar: c.bakiye > 0 ? c.bakiye : undefined })}><Banknote size={19} /> Tahsilat</button>
+          <button type="button" className={s.eylem} onClick={() => ac({ t: "tahsilat", noktaId: n.id, tutar: c.bakiye > 0 ? c.bakiye : undefined })}><HandCoins size={19} /> Tahsilat</button>
           <button type="button" className={s.eylem} onClick={() => ac({ t: "gorusme", noktaId: n.id })}><NotebookPen size={19} /> Not</button>
         </div>
 
@@ -417,6 +414,8 @@ export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id
           <dl>
             <div><dt>Toplam satış</dt><dd>{tl(c.satis)}</dd></div>
             <div><dt>Toplam tahsilat</dt><dd>{tl(c.tahsilat)}</dd></div>
+            <div><dt>Ödeme alışkanlığı</dt><dd>{c.odemeGun === null ? "—" : `ort. ${c.odemeGun} gün`}</dd></div>
+            <div><dt>Risk</dt><dd>{c.risk === "yok" ? "—" : c.risk === "dusuk" ? RISK_AD[c.risk] : `${RISK_AD[c.risk]} · ${c.riskNeden}`}</dd></div>
           </dl>
         </div>
 
@@ -433,12 +432,56 @@ export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id
             {satirlar.length ? (
               <>
                 <div className={s.dugmeSira}>
-                  <button type="button" className={s.ikinciBtn} onClick={paylas}><Share2 size={16} /> Ekstreyi gönder</button>
-                  <button type="button" className={s.ikinciBtn} onClick={() => yazdirEkstre(n.id)}><Printer size={16} /> Yazdır</button>
+                  <button type="button" className={s.ikinciBtn} onClick={() => ac({ t: "ekstre", noktaId: n.id })}><FileText size={16} /> Ekstre</button>
+                  {c.bakiye > 0 ? <HatirlatBtn n={n} c={c} sinif={s.ikinciBtn} metin="Hatırlat" /> : null}
                 </div>
+                {c.bakiye > 0 ? (
+                  <div className={s.kart}>
+                    <div className={s.kartBas}>
+                      <h2><i className={s.baslikIkon}><HandCoins size={15} /></i>Açık satışlar</h2>
+                      <span className={s.soluk}>{acik.length}</span>
+                    </div>
+                    <YasOzet yas={c.yas} />
+                    <ul className={s.satirListe}>
+                      {acik.map(({ h, kalan }, i) => {
+                        const v = h.vade || h.tarih;
+                        const gec = v < bugun ? gunFarki(v, bugun) : 0;
+                        return (
+                          <li key={h.id} className={s.olaySatir}>
+                            <button type="button" className={s.satir} onClick={() => ac({ t: "satis", kayit: h })}>
+                              <span className={`${s.tarihKutu} ${gec ? s.tarihGecti : ""}`}>
+                                <b>{Number(v.slice(8, 10))}</b>
+                                <small>{tarihYaz(v, false).split(" ")[1]}</small>
+                              </span>
+                              <span className={s.satirAna}>
+                                <b>{tarihYaz(h.tarih)} satışı{h.belgeNo ? ` · ${h.belgeNo}` : ""}</b>
+                                <small>{gec ? <span className={s.kirmizi}>{gec} gün gecikti</span> : `vade ${goreceli(v, bugun)}`}{kalan < h.tutar ? ` · ${tl(h.tutar)} üzerinden kalan` : ""}</small>
+                              </span>
+                              <b className={s.tutar}>{tl(kalan)}</b>
+                            </button>
+                            <button type="button" className={s.tikBtn} aria-label={`${tarihYaz(h.tarih)} satışına kadar tahsil et`} title="Buna kadar tahsil et" onClick={() => ac({ t: "tahsilat", noktaId: n.id, tutar: kadar(i) })}>
+                              <HandCoins size={18} />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : null}
+                <h3 className={s.listeBaslik}>Hesap hareketleri</h3>
                 <ul className={s.satirListe}>
-                  {satirlar.map(({ h, bakiye }) => (
-                    <li key={h.id}><HareketSatir h={h} bakiye={bakiye} /></li>
+                  {satirlar.map(({ anahtar, h, bakiye, iade, borc }) => (
+                    <li key={anahtar}>
+                      {iade ? (
+                        <button type="button" className={s.satir} onClick={() => ac({ t: "evrak", kayit: h })}>
+                          <span className={`${s.hIkon} ${s.hIade}`}><Ban size={17} /></span>
+                          <span className={s.satirAna}><b>Karşılıksız evrak</b><small>{tarihYaz(h.evrakTarih || h.cekVade || h.tarih)} · {tarihYaz(h.tarih)} tahsilatı borca geri yazıldı</small></span>
+                          <span className={s.satirSag}><b className={s.kirmizi}>{tl(borc)}</b><small>Bakiye {tl(bakiye)}</small></span>
+                        </button>
+                      ) : (
+                        <HareketSatir h={h} bakiye={bakiye} />
+                      )}
+                    </li>
                   ))}
                 </ul>
               </>
@@ -509,6 +552,20 @@ export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id
 
 // ── Hareketler ──
 export function Hareketler() {
+  const [gorunum, setGorunum] = useState<"liste" | "rapor">("liste");
+  return (
+    <div className={s.ekran}>
+      <div className={s.sekmeler} style={{ gridTemplateColumns: "1fr 1fr" }} role="tablist">
+        {([["liste", "Hareketler"], ["rapor", "Dönem raporu"]] as const).map(([k, a]) => (
+          <button key={k} type="button" role="tab" aria-selected={gorunum === k} className={gorunum === k ? s.sekmeSecili : ""} onClick={() => setGorunum(k)}>{a}</button>
+        ))}
+      </div>
+      {gorunum === "liste" ? <HareketListesi /> : <Rapor />}
+    </div>
+  );
+}
+
+function HareketListesi() {
   const { veri, ac } = useMatara();
   const [tip, setTip] = useState<"hepsi" | "satis" | "tahsilat">("hepsi");
   const aylar = useMemo(() => Array.from(new Set(veri.hareketler.map((h) => h.tarih.slice(0, 7)))).sort().reverse(), [veri.hareketler]);
@@ -524,7 +581,7 @@ export function Hareketler() {
       .sort((a, b) => b.tarih.localeCompare(a.tarih) || b.olusturma - a.olusturma);
   }, [veri.hareketler, tip, ay, q, nk]);
   const satis = liste.filter((h) => h.tip === "satis").reduce((t, h) => t + h.tutar, 0);
-  const tahsilat = liste.filter((h) => h.tip === "tahsilat").reduce((t, h) => t + h.tutar, 0);
+  const tahsilat = liste.filter(gecerliTahsilat).reduce((t, h) => t + h.tutar, 0);
   const gruplar = new Map<string, Hareket[]>();
   for (const h of liste) {
     if (!gruplar.has(h.tarih)) gruplar.set(h.tarih, []);
@@ -532,7 +589,7 @@ export function Hareketler() {
   }
 
   return (
-    <div className={s.ekran}>
+    <>
       <div className={s.aracCubugu}>
         <label className={s.aramaKutu}>
           <Search size={18} />
@@ -571,7 +628,7 @@ export function Hareketler() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

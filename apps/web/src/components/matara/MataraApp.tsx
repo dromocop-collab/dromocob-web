@@ -1,28 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeftRight, CalendarDays, LayoutDashboard, Lock, Plus, RefreshCw, Settings, Store, Wine } from "lucide-react";
-import { DURUMLAR, YONTEMLER } from "@/lib/matara/tipler";
+import { ArrowLeftRight, CalendarDays, HandCoins, LayoutDashboard, Lock, Plus, RefreshCw, Settings, Store, Wine } from "lucide-react";
+import { EVRAK_DURUMLARI, YONTEMLER } from "@/lib/matara/tipler";
 import type { Durum, Tur, Veri } from "@/lib/matara/tipler";
-import { MataraCtx, type Ctx, type Panel } from "./baglam";
-import { Ajanda, Hareketler, NoktaDetay, Noktalar, Ozet, Urunler, durumAd } from "./ekranlar";
+import { MataraCtx, type Ctx, type Eylem, type Panel, type Yazdir } from "./baglam";
+import { Ajanda, Hareketler, NoktaDetay, Noktalar, Ozet, Urunler, durumAd, type Git } from "./ekranlar";
+import { Alacak, EkstreFormu, EvrakFormu, type AlacakGorunum } from "./alacakEkran";
+import { YazdirmaSayfasi } from "./yazdir";
 import { Ayarlar, GorusmeFormu, HizliMenu, NoktaFormu, SatisFormu, SifreFormu, TahsilatFormu, UrunFormu } from "./formlar";
 import { MahzenDesen } from "./desen";
 import { azHareketMi } from "./hareket";
-import { BOS_CARI, ayAdi, bugunISO, cariHesapla, csvIndir, ekstre, tarihYaz, tl } from "./hesap";
+import { BOS_CARI, RISK_AD, ayAdi, bugunISO, cariHesapla, csvIndir, evrakMi } from "./hesap";
 import s from "./matara.module.css";
 
-type Sekme = "ozet" | "noktalar" | "hareketler" | "ajanda" | "urunler";
-type Yazdir = { t: "rapor" | "alacak" | "fiyat" } | { t: "ekstre"; id: string };
+type Sekme = "ozet" | "noktalar" | "alacak" | "hareketler" | "ajanda" | "urunler";
 
 const SEKMELER: { id: Sekme; ad: string; ikon: typeof Store }[] = [
   { id: "ozet", ad: "Özet", ikon: LayoutDashboard },
   { id: "noktalar", ad: "Noktalar", ikon: Store },
+  { id: "alacak", ad: "Alacak", ikon: HandCoins },
   { id: "hareketler", ad: "Hesap", ikon: ArrowLeftRight },
   { id: "ajanda", ad: "Ajanda", ikon: CalendarDays },
   { id: "urunler", ad: "Ürünler", ikon: Wine },
 ];
-const BASLIK: Record<Sekme, string> = { ozet: "Özet", noktalar: "Noktalar", hareketler: "Satış ve tahsilat", ajanda: "Ajanda", urunler: "Ürünler ve fiyatlar" };
+const BASLIK: Record<Sekme, string> = { ozet: "Özet", noktalar: "Noktalar", alacak: "Alacak ve tahsilat", hareketler: "Satış ve tahsilat", ajanda: "Ajanda", urunler: "Ürünler ve fiyatlar" };
 
 function Giris({ tamam }: { tamam: () => void }) {
   const [sifre, setSifre] = useState("");
@@ -105,6 +107,7 @@ export default function MataraApp() {
   const [hata, setHata] = useState("");
   const [sekme, setSekme] = useState<Sekme>("ozet");
   const [durumFiltre, setDurumFiltre] = useState<Durum | "hepsi">("hepsi");
+  const [alacakGorunum, setAlacakGorunum] = useState<AlacakGorunum>("alacak");
   const [panel, setPanelHam] = useState<Panel | null>(null);
   // Kapanan form kayarak insin diye kısa süre daha ekranda tutulur.
   const [kapanan, setKapanan] = useState<Panel | null>(null);
@@ -118,7 +121,7 @@ export default function MataraApp() {
   const [yenileniyor, setYenileniyor] = useState(false);
   const [nokta, setNokta] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
-  const [bildirim, setBildirim] = useState<{ m: string; hata?: boolean; id: number } | null>(null);
+  const [bildirim, setBildirim] = useState<{ m: string; hata?: boolean; id: number; eylem?: Eylem } | null>(null);
   const [yazdir, setYazdir] = useState<Yazdir | null>(null);
   const bugun = bugunISO();
 
@@ -147,7 +150,7 @@ export default function MataraApp() {
 
   useEffect(() => {
     if (!bildirim) return;
-    const t = setTimeout(() => setBildirim(null), 2800);
+    const t = setTimeout(() => setBildirim(null), bildirim.eylem ? 6000 : 2800);
     return () => clearTimeout(t);
   }, [bildirim]);
 
@@ -172,7 +175,7 @@ export default function MataraApp() {
     };
   }, [yazdir]);
 
-  const mesaj = useCallback((m: string, h?: boolean) => setBildirim({ m, hata: h, id: Date.now() }), []);
+  const mesaj = useCallback((m: string, h?: boolean, eylem?: Eylem) => setBildirim({ m, hata: h, id: Date.now(), eylem }), []);
 
   const istek = useCallback(async (body: object) => {
     setMesgul(true);
@@ -245,8 +248,18 @@ export default function MataraApp() {
     setOturum(false);
   }
 
-  function csv(t: "nokta" | "hareket") {
+  function csv(t: "nokta" | "hareket" | "alacak") {
     if (!veri) return;
+    if (t === "alacak") {
+      csvIndir(`matara-alacak-${bugun}.csv`, [
+        ["No", "Nokta", "Bölge", "Telefon", "Bakiye", "Vadesi gelmemiş", "1-30 gün", "31-60 gün", "61-90 gün", "90+ gün", "Gecikme gün", "Ort. ödeme gün", "Risk"],
+        ...veri.noktalar
+          .map((n) => ({ n, c: cari.get(n.id) || BOS_CARI }))
+          .filter((x) => x.c.bakiye > 0)
+          .map(({ n, c }) => [n.no, n.ad, n.bolge, n.telefon, c.bakiye, ...c.yas, c.gecikmeGun, c.odemeGun ?? "", RISK_AD[c.risk as keyof typeof RISK_AD]]),
+      ]);
+      return;
+    }
     if (t === "nokta") {
       csvIndir(`matara-noktalar-${bugun}.csv`, [
         ["No", "Nokta", "Bölge", "Durum", "Yetkili", "Telefon", "Ödeme", "Vade gün", "Kapanış", "Açılış", "Tadım", "Toplam satış", "Toplam tahsilat", "Bakiye", "Vadesi geçen", "Not"],
@@ -258,9 +271,10 @@ export default function MataraApp() {
     } else {
       const ad = new Map(veri.noktalar.map((n) => [n.id, n.ad]));
       csvIndir(`matara-hareketler-${bugun}.csv`, [
-        ["Tarih", "Tür", "Nokta", "Tutar", "Vade", "Yöntem", "Çek/senet vadesi", "Belge no", "Kalemler", "İskonto %", "Not"],
+        ["Tarih", "Tür", "Nokta", "Tutar", "Vade", "Yöntem", "Çek/senet vadesi", "Evrak durumu", "Belge no", "Kalemler", "İskonto %", "Not"],
         ...[...veri.hareketler].sort((a, b) => a.tarih.localeCompare(b.tarih)).map((h) => [
-          h.tarih, h.tip === "satis" ? "Satış" : "Tahsilat", ad.get(h.noktaId) || "", h.tutar, h.vade, YONTEMLER.find((y) => y.id === h.yontem)?.ad || "", h.cekVade, h.belgeNo,
+          h.tarih, h.tip === "satis" ? "Satış" : "Tahsilat", ad.get(h.noktaId) || "", h.tutar, h.vade, YONTEMLER.find((y) => y.id === h.yontem)?.ad || "", h.cekVade,
+          evrakMi(h) ? EVRAK_DURUMLARI.find((d) => d.id === (h.evrakDurum || "portfoy"))?.kisa || "" : "", h.belgeNo,
           h.kalemler.map((k) => `${k.adet}x ${k.ad} @${k.fiyat}`).join(", "), h.iskonto || "", h.not,
         ]),
       ]);
@@ -286,7 +300,7 @@ export default function MataraApp() {
   }
 
   const gorunenPanel = panel ?? kapanan;
-  const ctx: Ctx = { veri, cari, bugun, kaydet, sil, ac: setPanel, noktaAc, mesaj, mesgul, kapaniyor: !panel && !!kapanan };
+  const ctx: Ctx = { veri, cari, bugun, kaydet, sil, ac: setPanel, noktaAc, mesaj, mesgul, kapaniyor: !panel && !!kapanan, yazdir: (y) => { setPanel(null); setYazdir(y); } };
   const secIndeks = nokta ? -1 : SEKMELER.findIndex((x) => x.id === sekme);
   const yenile = () => {
     if (yenileniyor) return;
@@ -296,8 +310,9 @@ export default function MataraApp() {
       mesaj("Güncellendi.");
     });
   };
-  const git = (k: "noktalar" | "hareketler" | "ajanda", d?: Durum) => {
-    if (d) setDurumFiltre(d);
+  const git: Git = (k, opt) => {
+    if (opt?.durum) setDurumFiltre(opt.durum);
+    if (k === "alacak") setAlacakGorunum(opt?.alacak || "alacak");
     setSekme(k);
     window.scrollTo({ top: 0 });
   };
@@ -318,7 +333,7 @@ export default function MataraApp() {
             {SEKMELER.map(({ id, ad, ikon: I }) => (
               <button key={id} type="button" className={sekme === id && !nokta ? s.yanSecili : ""} onClick={() => { setSekme(id); noktaAc(null); }}>
                 <I size={19} /> {ad}
-                {id === "ajanda" && gecikenSayi ? <i className={s.rozet}>{gecikenSayi}</i> : null}
+                {id === "alacak" && gecikenSayi ? <i className={s.rozet} aria-hidden title={`${gecikenSayi} noktada vadesi geçen alacak`}>{gecikenSayi}</i> : null}
               </button>
             ))}
           </nav>
@@ -341,13 +356,14 @@ export default function MataraApp() {
           <main className={s.icerik} key={sekme}>
             {sekme === "ozet" ? <Ozet git={git} /> : null}
             {sekme === "noktalar" ? <Noktalar durum={durumFiltre} setDurum={setDurumFiltre} /> : null}
+            {sekme === "alacak" ? <Alacak gorunum={alacakGorunum} setGorunum={setAlacakGorunum} /> : null}
             {sekme === "hareketler" ? <Hareketler /> : null}
             {sekme === "ajanda" ? <Ajanda /> : null}
             {sekme === "urunler" ? <Urunler yazdirFiyat={() => setYazdir({ t: "fiyat" })} /> : null}
           </main>
         </div>
 
-        {nokta ? <NoktaDetay key={nokta} id={nokta} yazdirEkstre={(id) => setYazdir({ t: "ekstre", id })} /> : null}
+        {nokta ? <NoktaDetay key={nokta} id={nokta} /> : null}
 
         <button type="button" className={s.fab} onClick={() => setPanel({ t: "hizli" })} aria-label="Yeni kayıt"><Plus size={26} /></button>
 
@@ -355,7 +371,7 @@ export default function MataraApp() {
           <span className={s.altHap} style={{ transform: `translateX(${Math.max(secIndeks, 0) * 100}%)`, opacity: secIndeks < 0 ? 0 : 1 }} aria-hidden />
           {SEKMELER.map(({ id, ad, ikon: I }) => (
             <button key={id} type="button" className={sekme === id && !nokta ? s.altSecili : ""} onClick={() => { setSekme(id); noktaAc(null); window.scrollTo({ top: 0 }); }}>
-              <span><I size={21} />{id === "ajanda" && gecikenSayi ? <i className={s.rozet}>{gecikenSayi}</i> : null}</span>
+              <span><I size={21} />{id === "alacak" && gecikenSayi ? <i className={s.rozet} aria-hidden title={`${gecikenSayi} noktada vadesi geçen alacak`}>{gecikenSayi}</i> : null}</span>
               {ad}
             </button>
           ))}
@@ -367,94 +383,20 @@ export default function MataraApp() {
         {gorunenPanel?.t === "tahsilat" ? <TahsilatFormu kayit={gorunenPanel.kayit} noktaId={gorunenPanel.noktaId} tutar={gorunenPanel.tutar} /> : null}
         {gorunenPanel?.t === "gorusme" ? <GorusmeFormu kayit={gorunenPanel.kayit} noktaId={gorunenPanel.noktaId} /> : null}
         {gorunenPanel?.t === "urun" ? <UrunFormu kayit={gorunenPanel.kayit} /> : null}
+        {gorunenPanel?.t === "ekstre" ? <EkstreFormu noktaId={gorunenPanel.noktaId} /> : null}
+        {gorunenPanel?.t === "evrak" ? <EvrakFormu key={gorunenPanel.kayit.id} kayit={gorunenPanel.kayit} /> : null}
         {gorunenPanel?.t === "ayarlar" ? <Ayarlar cikis={cikis} yazdir={(t) => { setPanel(null); setYazdir({ t }); }} csv={csv} /> : null}
         {gorunenPanel?.t === "sifre" ? <SifreFormu /> : null}
 
-        {bildirim ? <div key={bildirim.id} className={`${s.bildirim} ${bildirim.hata ? s.bildirimHata : ""}`} role="status">{bildirim.m}</div> : null}
+        {bildirim ? (
+          <div key={bildirim.id} className={`${s.bildirim} ${bildirim.hata ? s.bildirimHata : ""} ${bildirim.eylem ? s.bildirimEylemli : ""}`} role="status">
+            <span>{bildirim.m}</span>
+            {bildirim.eylem ? <button type="button" onClick={() => { bildirim.eylem!.fn(); setBildirim(null); }}>{bildirim.eylem.ad}</button> : null}
+          </div>
+        ) : null}
       </div>
 
       {yazdir ? <YazdirmaSayfasi y={yazdir} veri={veri} cari={cari} bugun={bugun} /> : null}
     </MataraCtx.Provider>
-  );
-}
-
-function YazdirmaSayfasi({ y, veri, cari, bugun }: { y: Yazdir; veri: Veri; cari: Ctx["cari"]; bugun: string }) {
-  const altBilgi = `Matara Wine Cellar · ${Number(bugun.slice(8, 10))} ${ayAdi(bugun.slice(0, 7))}`;
-  if (y.t === "fiyat") {
-    const liste = veri.urunler.filter((u) => u.aktif).sort((a, b) => a.tur.localeCompare(b.tur, "tr") || a.ad.localeCompare(b.ad, "tr"));
-    return (
-      <div className={s.yazdir}>
-        <h1>Fiyat listesi</h1>
-        <p className={s.yAlt}>{altBilgi}</p>
-        <table>
-          <thead><tr><th>Ürün</th><th>Tür</th><th>Hacim</th><th className={s.sag}>Şişe fiyatı</th></tr></thead>
-          <tbody>{liste.map((u) => <tr key={u.id}><td>{u.ad}{u.not ? <small>{u.not}</small> : null}</td><td>{u.tur}</td><td>{u.hacim ? `${u.hacim} cl` : ""}</td><td className={s.sag}>{tl(u.fiyat)}</td></tr>)}</tbody>
-        </table>
-      </div>
-    );
-  }
-  if (y.t === "ekstre") {
-    const n = veri.noktalar.find((x) => x.id === y.id);
-    const c = cari.get(y.id) || BOS_CARI;
-    return (
-      <div className={s.yazdir}>
-        <h1>Hesap ekstresi: {n?.ad}</h1>
-        <p className={s.yAlt}>{altBilgi}</p>
-        <table>
-          <thead><tr><th>Tarih</th><th>Açıklama</th><th className={s.sag}>Borç</th><th className={s.sag}>Alacak</th><th className={s.sag}>Bakiye</th></tr></thead>
-          <tbody>
-            {ekstre(veri.hareketler, y.id).map(({ h, bakiye }) => (
-              <tr key={h.id}>
-                <td>{tarihYaz(h.tarih)}</td>
-                <td>{h.tip === "satis" ? `Satış${h.kalemler.length ? `: ${h.kalemler.map((k) => `${k.adet} × ${k.ad}`).join(", ")}` : ""}` : `Tahsilat (${YONTEMLER.find((x) => x.id === h.yontem)?.ad || ""})`}{h.belgeNo ? ` · ${h.belgeNo}` : ""}</td>
-                <td className={s.sag}>{h.tip === "satis" ? tl(h.tutar) : ""}</td>
-                <td className={s.sag}>{h.tip === "tahsilat" ? tl(h.tutar) : ""}</td>
-                <td className={s.sag}>{tl(bakiye)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className={s.yToplam}>Güncel bakiye: <b>{tl(c.bakiye)}</b>{c.geciken ? ` · vadesi geçen ${tl(c.geciken)}` : ""}</p>
-      </div>
-    );
-  }
-  if (y.t === "alacak") {
-    const liste = veri.noktalar.map((n) => ({ n, c: cari.get(n.id) || BOS_CARI })).filter((x) => x.c.bakiye > 0).sort((a, b) => b.c.geciken - a.c.geciken || b.c.bakiye - a.c.bakiye);
-    const top = liste.reduce((t, x) => t + x.c.bakiye, 0);
-    return (
-      <div className={s.yazdir}>
-        <h1>Alacak listesi</h1>
-        <p className={s.yAlt}>{altBilgi} · {liste.length} nokta · toplam {tl(top)}</p>
-        <table>
-          <thead><tr><th>#</th><th>Nokta</th><th>Telefon</th><th className={s.sag}>Bakiye</th><th className={s.sag}>Vadesi geçen</th></tr></thead>
-          <tbody>{liste.map(({ n, c }) => <tr key={n.id}><td>{n.no}</td><td>{n.ad}</td><td>{n.telefon}</td><td className={s.sag}>{tl(c.bakiye)}</td><td className={s.sag}>{c.geciken ? tl(c.geciken) : ""}</td></tr>)}</tbody>
-        </table>
-      </div>
-    );
-  }
-  return (
-    <div className={s.yazdir}>
-      <h1>Noktalar: sezon durumu</h1>
-      <p className={s.yAlt}>{altBilgi} · {veri.noktalar.length} nokta. Numaralar nokta listesindeki sıradır.</p>
-      {DURUMLAR.map((d) => {
-        const liste = veri.noktalar.filter((n) => n.durum === d.id);
-        if (!liste.length) return null;
-        return (
-          <section key={d.id}>
-            <h2>{d.ad} ({liste.length})</h2>
-            <table className={s.sabitTablo}>
-              <colgroup><col style={{ width: "7%" }} /><col style={{ width: "33%" }} /><col style={{ width: "44%" }} /><col style={{ width: "16%" }} /></colgroup>
-              <thead><tr><th>#</th><th>Nokta</th><th>Not</th><th className={s.sag}>Bakiye</th></tr></thead>
-              <tbody>
-                {liste.map((n) => {
-                  const c = cari.get(n.id) || BOS_CARI;
-                  return <tr key={n.id}><td>{n.no}</td><td>{n.ad}</td><td>{n.not}</td><td className={s.sag}>{c.bakiye ? tl(c.bakiye) : ""}</td></tr>;
-                })}
-              </tbody>
-            </table>
-          </section>
-        );
-      })}
-    </div>
   );
 }

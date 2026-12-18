@@ -6,12 +6,23 @@ import type { Gorusme, Hareket, Nokta, Tur, Urun, Veri } from "@/lib/matara/tipl
 import type { Cari } from "./hesap";
 import s from "./matara.module.css";
 
+/** Yazdırma / PDF görünümleri. */
+export type Yazdir =
+  | { t: "rapor" | "alacak" | "fiyat" }
+  | { t: "ekstre"; id: string; bas?: string; bit?: string }
+  | { t: "makbuz"; id: string }
+  | { t: "donem"; bas: string; bit: string; ad: string };
+
+export type Eylem = { ad: string; fn: () => void };
+
 export type Panel =
   | { t: "nokta"; kayit?: Nokta }
   | { t: "satis"; kayit?: Hareket; noktaId?: string }
   | { t: "tahsilat"; kayit?: Hareket; noktaId?: string; tutar?: number }
   | { t: "gorusme"; kayit?: Gorusme; noktaId?: string }
   | { t: "urun"; kayit?: Urun }
+  | { t: "ekstre"; noktaId: string }
+  | { t: "evrak"; kayit: Hareket }
   | { t: "hizli" }
   | { t: "ayarlar" }
   | { t: "sifre" };
@@ -24,7 +35,8 @@ export type Ctx = {
   sil: (tur: Tur, id: string) => Promise<boolean>;
   ac: (p: Panel | null) => void;
   noktaAc: (id: string | null) => void;
-  mesaj: (m: string, hata?: boolean) => void;
+  mesaj: (m: string, hata?: boolean, eylem?: Eylem) => void;
+  yazdir: (y: Yazdir) => void;
   mesgul: boolean;
   /** Açık form kapanma hareketinde (kayarak iniyor). */
   kapaniyor?: boolean;

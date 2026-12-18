@@ -20,6 +20,15 @@ export const YONTEMLER: { id: TahsilatYontemi; ad: string }[] = [
   { id: "senet", ad: "Senet" },
 ];
 
+/** Çek/senet durumu. Boş ("") eski kayıtlarda "portföyde" sayılır. */
+export type EvrakDurum = "portfoy" | "tahsil" | "ciro" | "karsiliksiz";
+export const EVRAK_DURUMLARI: { id: EvrakDurum; ad: string; kisa: string }[] = [
+  { id: "portfoy", ad: "Portföyde (vadesini bekliyor)", kisa: "Portföyde" },
+  { id: "tahsil", ad: "Tahsil edildi (bankadan geçti)", kisa: "Tahsil edildi" },
+  { id: "ciro", ad: "Ciro edildi (başkasına verildi)", kisa: "Ciro edildi" },
+  { id: "karsiliksiz", ad: "Karşılıksız / protestolu", kisa: "Karşılıksız" },
+];
+
 export const URUN_TURLERI = ["Kırmızı", "Beyaz", "Roze", "Köpüklü", "Tatlı", "Diğer"] as const;
 
 export type Nokta = {
@@ -72,6 +81,12 @@ export type Hareket = {
   // tahsilat
   yontem: TahsilatYontemi | "";
   cekVade: string;
+  /** Yalnız çek/senet tahsilatında. Eski kayıtlarda yok → portföyde. */
+  evrakDurum?: EvrakDurum | "";
+  /** Durumun değiştiği gün (karşılıksızda borcun geri yazıldığı gün). */
+  evrakTarih?: string;
+  /** Ciro edildiyse kime. */
+  ciroKime?: string;
   not: string;
   olusturma: number;
   guncelleme: number;

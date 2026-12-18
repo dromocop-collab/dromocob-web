@@ -137,16 +137,62 @@ try {
   if (satis) olusan.hareket.push(satis.id);
   adim("Satış", js.ok && satis?.tutar === 900 && satis.kalemler?.[0]?.adet === 2, satis ? `tutar ${satis.tutar}` : "kayıt yok");
 
-  // 7) Tahsilat (ayrıntıdan; tutar açık bakiyeyle dolu gelir)
+  // 7) Tahsilat (ayrıntıdan; tutar açık bakiyeyle dolu gelir, hangi satışa düşeceği önizlenir)
   await p.getByRole("button", { name: "Tahsilat", exact: true }).click();
   const tutarAlan = dialog().getByLabel("Tutar (₺)");
   const dolu = (await tutarAlan.inputValue()).replace(/\./g, "").replace(",", ".");
+  const onizlemeOk = await dialog().getByText("kapanır").first().isVisible();
   await ekran("05-tahsilat");
   const jt = await kaydetVeKapan();
+  const makbuzOk = await p.getByRole("status").getByRole("button", { name: "Makbuz" }).isVisible().catch(() => false);
   const v7 = await veri();
   const tah = v7.hareketler.find((h) => h.noktaId === nokta?.id && h.tip === "tahsilat");
   if (tah) olusan.hareket.push(tah.id);
-  adim("Tahsilat", jt.ok && Number(dolu) === 900 && tah?.tutar === 900, `form ${dolu}`);
+  adim("Tahsilat", jt.ok && Number(dolu) === 900 && tah?.tutar === 900 && onizlemeOk && makbuzOk, `form ${dolu}${onizlemeOk ? "" : ", önizleme yok"}${makbuzOk ? "" : ", makbuz eylemi yok"}`);
+
+  // 7b) Çekle tahsilat: ikinci satış (1 şişe) → çek, vadesiyle
+  await p.getByRole("button", { name: "Satış", exact: true }).click();
+  await dialog().getByLabel(`${urunAd} adet`).fill("1");
+  await kaydetVeKapan();
+  const satis2 = (await veri()).hareketler.find((h) => h.noktaId === nokta?.id && h.tip === "satis" && h.id !== satis?.id);
+  if (satis2) olusan.hareket.push(satis2.id);
+  await p.getByRole("button", { name: "Tahsilat", exact: true }).click();
+  await dialog().getByRole("radio", { name: "Çek", exact: true }).click();
+  const vade = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
+  await dialog().getByLabel("Çek vadesi").fill(vade);
+  await dialog().getByLabel(/Çek no/).fill("E2E 123");
+  const jc = await kaydetVeKapan();
+  const cek = (await veri()).hareketler.find((h) => h.noktaId === nokta?.id && h.yontem === "cek");
+  if (cek) olusan.hareket.push(cek.id);
+  adim("Çekle tahsilat", jc.ok && cek?.tutar === 450 && cek.cekVade === vade && !cek.evrakDurum);
+
+  // 7c) Evrak durumu: Alacak › Çek / senet › Tahsil edildi
+  await p.getByRole("button", { name: "Geri" }).click();
+  await p.getByRole("button", { name: "Alacak", exact: true }).last().click();
+  await p.getByRole("tab", { name: /Çek \/ senet/ }).click();
+  await p.getByRole("button", { name: new RegExp(`${ETIKET} Nokta`) }).first().click();
+  await dialog().getByRole("radio", { name: "Tahsil edildi", exact: true }).click();
+  await ekran("06-evrak");
+  const je = await kaydetVeKapan();
+  const cek2 = (await veri()).hareketler.find((h) => h.id === cek?.id);
+  adim("Evrak durumu", je.ok && cek2?.evrakDurum === "tahsil" && !!cek2.evrakTarih && cek2.tutar === 450 && cek2.cekVade === vade, cek2 ? `durum ${cek2.evrakDurum || "-"}` : "kayıt yok");
+
+  // 7d) Tahsilatı düzenle: evrak durumu korunmalı (kayıt tümüyle yeniden yazılır)
+  await p.getByRole("button", { name: "Noktalar", exact: true }).last().click();
+  await p.getByPlaceholder(/Nokta, bölge/).fill(ETIKET);
+  await p.getByRole("button", { name: new RegExp(ETIKET) }).first().click();
+  await p.getByRole("button", { name: /Tahsilat · Çek/ }).first().click();
+  await dialog().getByLabel("Not").fill("E2E düzenleme");
+  const jdz = await kaydetVeKapan();
+  const cek3 = (await veri()).hareketler.find((h) => h.id === cek?.id);
+  adim("Tahsilat düzenle (evrak korunur)", jdz.ok && cek3?.not === "E2E düzenleme" && cek3.evrakDurum === "tahsil" && cek3.evrakTarih === cek2?.evrakTarih, cek3 ? `durum ${cek3.evrakDurum || "-"}` : "kayıt yok");
+
+  // 7e) Ekstre sayfası açılır ve dönem toplamları doğru
+  await p.getByRole("button", { name: "Ekstre", exact: true }).first().click();
+  await dialog().getByRole("radio", { name: "Tümü", exact: true }).click();
+  const ekstreMetin = await dialog().innerText();
+  adim("Ekstre", /1\.350/.test(ekstreMetin) && /Bakiye\s*₺0/.test(ekstreMetin.replace(/\n/g, " ")), "satış 1.350, bakiye 0 beklenir");
+  await dialog().getByRole("button", { name: "Kapat", exact: true }).click();
 
   // 8) Ayarlar sayfası açılıp kapanır
   await p.getByRole("button", { name: "Geri" }).click();
@@ -155,7 +201,8 @@ try {
   await dialog().getByRole("button", { name: "Kapat", exact: true }).click();
   adim("Ayarlar", ayarOk);
 } catch (e) {
-  adim("Beklenmeyen hata", false, e instanceof Error ? e.message.split("\n")[0] : String(e));
+  const m = e instanceof Error ? e.message : String(e);
+  adim("Beklenmeyen hata", false, [m.split("\n")[0], m.match(/waiting for (.*)/)?.[1]].filter(Boolean).join(" — "));
   await ekran("hata");
 } finally {
   // Temizlik: oluşturulan kayıtlar silinir (hareketler önce, nokta en son).
