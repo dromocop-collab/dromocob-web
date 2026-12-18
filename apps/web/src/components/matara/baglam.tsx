@@ -26,6 +26,8 @@ export type Ctx = {
   noktaAc: (id: string | null) => void;
   mesaj: (m: string, hata?: boolean) => void;
   mesgul: boolean;
+  /** Açık form kapanma hareketinde (kayarak iniyor). */
+  kapaniyor?: boolean;
 };
 
 export const MataraCtx = createContext<Ctx | null>(null);
@@ -38,8 +40,15 @@ export function useMatara() {
 /** Telefonda alttan açılan sayfa, geniş ekranda ortada pencere. */
 export function Sayfa({ baslik, kapat, children, alt }: { baslik: string; kapat: () => void; children: ReactNode; alt?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const kapaniyor = useContext(MataraCtx)?.kapaniyor;
+  // kapat her çizimde yeni fonksiyon geliyor; efekt yalnız açılışta çalışsın ki
+  // her tuş vuruşunda odak ilk alana geri sıçramasın.
+  const kapatRef = useRef(kapat);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && kapat();
+    kapatRef.current = kapat;
+  });
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && kapatRef.current();
     window.addEventListener("keydown", esc);
     const eski = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -48,9 +57,9 @@ export function Sayfa({ baslik, kapat, children, alt }: { baslik: string; kapat:
       window.removeEventListener("keydown", esc);
       document.body.style.overflow = eski;
     };
-  }, [kapat]);
+  }, []);
   return (
-    <div className={s.perde} onMouseDown={(e) => e.target === e.currentTarget && kapat()}>
+    <div className={`${s.perde} ${kapaniyor ? s.kapaniyor : ""}`} onMouseDown={(e) => !kapaniyor && e.target === e.currentTarget && kapat()}>
       <div className={s.sayfa} role="dialog" aria-modal="true" aria-label={baslik} ref={ref}>
         <div className={s.sayfaBas}>
           <span className={s.tutamak} aria-hidden />

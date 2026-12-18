@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle, Banknote, CalendarDays, Check, ChevronLeft, ChevronRight, MapPin, MessageCircle, NotebookPen,
-  Pencil, Phone, Plus, Printer, Receipt, Search, Share2, Wine,
+  AlertTriangle, Banknote, CalendarDays, Check, CircleCheck, ChevronLeft, ChevronRight, MapPin, MessageCircle, NotebookPen,
+  Pencil, Phone, Plus, Printer, Receipt, ScrollText, Search, Share2, Store, TrendingUp, Wallet, Wine,
 } from "lucide-react";
 import { DURUMLAR, YONTEMLER } from "@/lib/matara/tipler";
 import type { Durum, Hareket, Nokta } from "@/lib/matara/tipler";
 import { useMatara } from "./baglam";
+import { MahzenDesen } from "./desen";
+import { useSayac } from "./hareket";
 import { BOS_CARI, OLAY_AD, ajanda, ara, ayAdi, ekstre, gunEkle, goreceli, tarihYaz, tl, tlKisa, type Olay } from "./hesap";
 import s from "./matara.module.css";
 
@@ -65,40 +67,48 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
     .slice(0, 5);
   const son = [...veri.hareketler].sort((a, b) => b.tarih.localeCompare(a.tarih) || b.olusturma - a.olusturma).slice(0, 5);
   const ad = new Map(veri.noktalar.map((n) => [n.id, n]));
+  const ayKisa = ayAdi(ay).split(" ")[0];
+  const acikNokta = veri.noktalar.filter((n) => (cari.get(n.id)?.bakiye || 0) > 0).length;
+  const sAlacak = useSayac(toplam.alacak);
+  const sGeciken = useSayac(toplam.geciken);
+  const sSatis = useSayac(toplam.satis);
+  const sTahsilat = useSayac(toplam.tahsilat);
+  const sPortfoy = useSayac(toplam.portfoy);
 
   return (
     <div className={s.ekran}>
       <section className={s.kpiIzgara}>
         <div className={`${s.kpi} ${s.kpiAna}`}>
-          <span>Toplam alacak</span>
-          <b>{tl(toplam.alacak)}</b>
-          <small>{veri.noktalar.filter((n) => (cari.get(n.id)?.bakiye || 0) > 0).length} noktada açık bakiye</small>
+          <MahzenDesen />
+          <span className={s.kpiBaslik}><i className={s.kpiIkon}><Wallet size={15} /></i>Toplam alacak</span>
+          <b>{tl(sAlacak)}</b>
+          <small>{acikNokta ? `${acikNokta} noktada açık bakiye` : "Açık bakiye yok, tüm hesaplar kapalı"}</small>
         </div>
-        <button type="button" className={`${s.kpi} ${toplam.geciken ? s.kpiUyari : ""}`} onClick={() => git("ajanda")}>
-          <span>Vadesi geçen</span>
-          <b>{tl(toplam.geciken)}</b>
-          <small>{toplam.gecikenSayi ? `${toplam.gecikenSayi} nokta` : "Gecikme yok"}</small>
+        <button type="button" className={`${s.kpi} ${toplam.geciken ? s.kpiUyari : s.kpiIyi}`} onClick={() => git("ajanda")}>
+          <span className={s.kpiBaslik}><i className={s.kpiIkon}><AlertTriangle size={14} /></i>Vadesi geçen</span>
+          <b>{tl(sGeciken)}</b>
+          {toplam.gecikenSayi ? <small>{toplam.gecikenSayi} nokta</small> : <small className={s.kpiRozet}><CircleCheck size={13} /> Gecikme yok</small>}
         </button>
-        <button type="button" className={s.kpi} onClick={() => git("hareketler")}>
-          <span>{ayAdi(ay).split(" ")[0]} satışı</span>
-          <b>{tlKisa(toplam.satis)}</b>
-          <small>{toplam.sise ? `${toplam.sise} şişe` : "Bu ay satış yok"}</small>
+        <button type="button" className={`${s.kpi} ${toplam.satis ? "" : s.kpiBos}`} onClick={() => (toplam.satis ? git("hareketler") : ac({ t: "satis" }))}>
+          <span className={s.kpiBaslik}><i className={s.kpiIkon}><TrendingUp size={14} /></i>{ayKisa} satışı</span>
+          <b>{tlKisa(sSatis)}</b>
+          {toplam.satis ? <small>{toplam.sise ? `${toplam.sise} şişe` : "Bu ay satılan"}</small> : <small className={s.davet}><Plus size={13} /> Bu ay satış yok · ilkini gir</small>}
         </button>
-        <button type="button" className={s.kpi} onClick={() => git("hareketler")}>
-          <span>{ayAdi(ay).split(" ")[0]} tahsilatı</span>
-          <b>{tlKisa(toplam.tahsilat)}</b>
-          <small>{toplam.tahsilat ? "Bu ay alınan" : "Bu ay tahsilat yok"}</small>
+        <button type="button" className={`${s.kpi} ${toplam.tahsilat ? "" : s.kpiBos}`} onClick={() => (toplam.tahsilat ? git("hareketler") : ac({ t: "tahsilat" }))}>
+          <span className={s.kpiBaslik}><i className={`${s.kpiIkon} ${s.kpiIkonYesil}`}><Banknote size={14} /></i>{ayKisa} tahsilatı</span>
+          <b>{tlKisa(sTahsilat)}</b>
+          {toplam.tahsilat ? <small>Bu ay alınan</small> : <small className={s.davet}><Plus size={13} /> Bu ay tahsilat yok · al</small>}
         </button>
-        <button type="button" className={s.kpi} onClick={() => git("ajanda")}>
-          <span>Çek / senet portföyü</span>
-          <b>{tlKisa(toplam.portfoy)}</b>
+        <button type="button" className={`${s.kpi} ${toplam.portfoy ? "" : s.kpiBos}`} onClick={() => git("ajanda")}>
+          <span className={s.kpiBaslik}><i className={`${s.kpiIkon} ${s.kpiIkonAmber}`}><ScrollText size={14} /></i>Çek / senet</span>
+          <b>{tlKisa(sPortfoy)}</b>
           <small>{toplam.portfoySayi ? `${toplam.portfoySayi} evrak vadesini bekliyor` : "Bekleyen evrak yok"}</small>
         </button>
       </section>
 
       <section className={s.kart}>
         <div className={s.kartBas}>
-          <h2>Noktalar</h2>
+          <h2><i className={s.baslikIkon}><Store size={15} /></i>Noktalar</h2>
           <button type="button" className={s.metinBtn} onClick={() => git("noktalar")}>Tümü {veri.noktalar.length} <ChevronRight size={16} /></button>
         </div>
         <div className={s.dagilim} aria-hidden>
@@ -118,15 +128,15 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
       <div className={s.ikiSutun}>
         <section className={s.kart}>
           <div className={s.kartBas}>
-            <h2>Yaklaşanlar</h2>
+            <h2><i className={s.baslikIkon}><CalendarDays size={15} /></i>Yaklaşanlar</h2>
             <button type="button" className={s.metinBtn} onClick={() => git("ajanda")}>Ajanda <ChevronRight size={16} /></button>
           </div>
-          {yakin.length ? <OlayListe olaylar={yakin} /> : <p className={s.bosNot}>Planlı tadım, açılış ya da vade yok.</p>}
+          {yakin.length ? <OlayListe olaylar={yakin} /> : <p className={s.bosNot}><CalendarDays size={18} /> Planlı tadım, açılış ya da vade yok.</p>}
         </section>
 
         <section className={s.kart}>
           <div className={s.kartBas}>
-            <h2>Tahsilat bekleyenler</h2>
+            <h2><i className={s.baslikIkon}><Banknote size={15} /></i>Tahsilat bekleyenler</h2>
           </div>
           {borclular.length ? (
             <ul className={s.satirListe}>
@@ -143,14 +153,14 @@ export function Ozet({ git }: { git: (sekme: "noktalar" | "hareketler" | "ajanda
               ))}
             </ul>
           ) : (
-            <p className={s.bosNot}>Açık bakiye yok. Satış girdikçe burada görünür.</p>
+            <p className={s.bosNot}><CircleCheck size={18} /> Açık bakiye yok. Satış girdikçe burada görünür.</p>
           )}
         </section>
       </div>
 
       <section className={s.kart}>
         <div className={s.kartBas}>
-          <h2>Son hareketler</h2>
+          <h2><i className={s.baslikIkon}><Receipt size={15} /></i>Son hareketler</h2>
           <button type="button" className={s.metinBtn} onClick={() => git("hareketler")}>Tümü <ChevronRight size={16} /></button>
         </div>
         {son.length ? (
@@ -289,7 +299,7 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
               .sort((a, b) => a.t.localeCompare(b.t))[0];
             return (
               <li key={n.id}>
-                <button type="button" className={s.noktaKart} onClick={() => noktaAc(n.id)}>
+                <button type="button" className={`${s.noktaKart} ${s[`k_${n.durum}`] || ""}`} onClick={() => noktaAc(n.id)}>
                   <span className={s.noktaNo}>{n.no}</span>
                   <span className={s.noktaGovde}>
                     <span className={s.noktaUst}>
@@ -398,6 +408,7 @@ export function NoktaDetay({ id, yazdirEkstre }: { id: string; yazdirEkstre: (id
         </div>
 
         <div className={s.bakiyeKart}>
+          <MahzenDesen />
           <div>
             <span>Bakiye</span>
             <b>{tl(c.bakiye)}</b>

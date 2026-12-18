@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowLeftRight, CalendarDays, LayoutDashboard, Lock, Plus, RefreshCw, Settings, Store, Wine } from "lucide-react";
 import { DURUMLAR, YONTEMLER } from "@/lib/matara/tipler";
 import type { Durum, Tur, Veri } from "@/lib/matara/tipler";
 import { MataraCtx, type Ctx, type Panel } from "./baglam";
 import { Ajanda, Hareketler, NoktaDetay, Noktalar, Ozet, Urunler, durumAd } from "./ekranlar";
 import { Ayarlar, GorusmeFormu, HizliMenu, NoktaFormu, SatisFormu, SifreFormu, TahsilatFormu, UrunFormu } from "./formlar";
+import { MahzenDesen } from "./desen";
+import { azHareketMi } from "./hareket";
 import { BOS_CARI, ayAdi, bugunISO, cariHesapla, csvIndir, ekstre, tarihYaz, tl } from "./hesap";
 import s from "./matara.module.css";
 
@@ -42,8 +44,9 @@ function Giris({ tamam }: { tamam: () => void }) {
   }
   return (
     <main className={s.giris}>
+      <MahzenDesen className={s.girisDesen} />
       <form className={s.girisKart} onSubmit={gonder}>
-        <div className={s.marka}>
+        <div className={`${s.marka} ${s.girisMarka}`}>
           <span className={s.markaIkon}><Wine size={26} /></span>
           <div>
             <b>Matara Wine Cellar</b>
@@ -67,16 +70,55 @@ function Giris({ tamam }: { tamam: () => void }) {
   );
 }
 
+/** İlk yüklemede uygulamanın iskeleti: düzen hemen belirir, veri gelince yerine oturur. */
+function Iskelet() {
+  return (
+    <div className={`${s.kabuk} ${s.iskelet}`} aria-busy="true" aria-label="Yükleniyor">
+      <div className={s.ana}>
+        <header className={s.ust}>
+          <div className={s.iskSatirlar}>
+            <i className={s.isk} style={{ width: 150, height: 12 }} />
+            <i className={s.isk} style={{ width: 96, height: 24 }} />
+          </div>
+        </header>
+        <main className={s.icerik}>
+          <div className={s.ekran}>
+            <div className={s.kpiIzgara}>
+              <i className={`${s.isk} ${s.iskAna}`} />
+              {[0, 1, 2, 3].map((i) => <i key={i} className={`${s.isk} ${s.iskKpi}`} />)}
+            </div>
+            <i className={`${s.isk} ${s.iskKart}`} />
+            <i className={`${s.isk} ${s.iskKart}`} />
+          </div>
+        </main>
+      </div>
+      <nav className={s.altNav} aria-hidden>
+        {[0, 1, 2, 3, 4].map((i) => <span key={i} className={s.iskNav}><i className={s.isk} /><i className={s.isk} /></span>)}
+      </nav>
+    </div>
+  );
+}
+
 export default function MataraApp() {
   const [oturum, setOturum] = useState<boolean | null>(null);
   const [veri, setVeri] = useState<Veri | null>(null);
   const [hata, setHata] = useState("");
   const [sekme, setSekme] = useState<Sekme>("ozet");
   const [durumFiltre, setDurumFiltre] = useState<Durum | "hepsi">("hepsi");
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panel, setPanelHam] = useState<Panel | null>(null);
+  // Kapanan form kayarak insin diye kısa süre daha ekranda tutulur.
+  const [kapanan, setKapanan] = useState<Panel | null>(null);
+  const panelRef = useRef<Panel | null>(null);
+  const setPanel = useCallback((p: Panel | null) => {
+    const onceki = panelRef.current;
+    panelRef.current = p;
+    setKapanan(!p && onceki && !azHareketMi() ? onceki : null);
+    setPanelHam(p);
+  }, []);
+  const [yenileniyor, setYenileniyor] = useState(false);
   const [nokta, setNokta] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
-  const [bildirim, setBildirim] = useState<{ m: string; hata?: boolean } | null>(null);
+  const [bildirim, setBildirim] = useState<{ m: string; hata?: boolean; id: number } | null>(null);
   const [yazdir, setYazdir] = useState<Yazdir | null>(null);
   const bugun = bugunISO();
 
@@ -96,6 +138,12 @@ export default function MataraApp() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void yukle();
   }, [yukle]);
+
+  useEffect(() => {
+    if (!kapanan) return;
+    const t = setTimeout(() => setKapanan(null), 240);
+    return () => clearTimeout(t);
+  }, [kapanan]);
 
   useEffect(() => {
     if (!bildirim) return;
@@ -124,7 +172,7 @@ export default function MataraApp() {
     };
   }, [yazdir]);
 
-  const mesaj = useCallback((m: string, h?: boolean) => setBildirim({ m, hata: h }), []);
+  const mesaj = useCallback((m: string, h?: boolean) => setBildirim({ m, hata: h, id: Date.now() }), []);
 
   const istek = useCallback(async (body: object) => {
     setMesgul(true);
@@ -188,7 +236,7 @@ export default function MataraApp() {
     if (!id && history.state?.mt) history.back();
     setNokta(id);
     setPanel(null);
-  }, []);
+  }, [setPanel]);
 
   async function cikis() {
     await fetch("/api/matara/giris", { method: "DELETE" }).catch(() => null);
@@ -220,24 +268,34 @@ export default function MataraApp() {
   }
 
   if (oturum === false) return <Giris tamam={() => { setOturum(null); void yukle(); }} />;
+  if (!veri && !hata) return <Iskelet />;
   if (!veri) {
     return (
       <main className={s.giris}>
+        <MahzenDesen className={s.girisDesen} />
         <div className={s.yukleniyor}>
           {hata ? (
             <>
               <p>{hata}</p>
               <button type="button" className={s.anaBtn} onClick={() => void yukle()}><RefreshCw size={16} /> Tekrar dene</button>
             </>
-          ) : (
-            <><span className={s.donen} /> Yükleniyor…</>
-          )}
+          ) : null}
         </div>
       </main>
     );
   }
 
-  const ctx: Ctx = { veri, cari, bugun, kaydet, sil, ac: setPanel, noktaAc, mesaj, mesgul };
+  const gorunenPanel = panel ?? kapanan;
+  const ctx: Ctx = { veri, cari, bugun, kaydet, sil, ac: setPanel, noktaAc, mesaj, mesgul, kapaniyor: !panel && !!kapanan };
+  const secIndeks = nokta ? -1 : SEKMELER.findIndex((x) => x.id === sekme);
+  const yenile = () => {
+    if (yenileniyor) return;
+    setYenileniyor(true);
+    void yukle().then(() => {
+      setYenileniyor(false);
+      mesaj("Güncellendi.");
+    });
+  };
   const git = (k: "noktalar" | "hareketler" | "ajanda", d?: Durum) => {
     if (d) setDurumFiltre(d);
     setSekme(k);
@@ -275,12 +333,12 @@ export default function MataraApp() {
               <h1>{BASLIK[sekme]}</h1>
             </div>
             <div className={s.ustSag}>
-              <button type="button" className={s.ikonBtn} onClick={() => void yukle().then(() => mesaj("Güncellendi."))} aria-label="Yenile" title="Yenile"><RefreshCw size={19} /></button>
+              <button type="button" className={`${s.ikonBtn} ${yenileniyor ? s.donuyor : ""}`} onClick={yenile} aria-label="Yenile" title="Yenile" aria-busy={yenileniyor}><RefreshCw size={19} /></button>
               <button type="button" className={`${s.ikonBtn} ${s.yalnizTelefon}`} onClick={() => setPanel({ t: "ayarlar" })} aria-label="Raporlar ve ayarlar"><Settings size={19} /></button>
             </div>
           </header>
 
-          <main className={s.icerik}>
+          <main className={s.icerik} key={sekme}>
             {sekme === "ozet" ? <Ozet git={git} /> : null}
             {sekme === "noktalar" ? <Noktalar durum={durumFiltre} setDurum={setDurumFiltre} /> : null}
             {sekme === "hareketler" ? <Hareketler /> : null}
@@ -294,6 +352,7 @@ export default function MataraApp() {
         <button type="button" className={s.fab} onClick={() => setPanel({ t: "hizli" })} aria-label="Yeni kayıt"><Plus size={26} /></button>
 
         <nav className={s.altNav}>
+          <span className={s.altHap} style={{ transform: `translateX(${Math.max(secIndeks, 0) * 100}%)`, opacity: secIndeks < 0 ? 0 : 1 }} aria-hidden />
           {SEKMELER.map(({ id, ad, ikon: I }) => (
             <button key={id} type="button" className={sekme === id && !nokta ? s.altSecili : ""} onClick={() => { setSekme(id); noktaAc(null); window.scrollTo({ top: 0 }); }}>
               <span><I size={21} />{id === "ajanda" && gecikenSayi ? <i className={s.rozet}>{gecikenSayi}</i> : null}</span>
@@ -302,16 +361,16 @@ export default function MataraApp() {
           ))}
         </nav>
 
-        {panel?.t === "hizli" ? <HizliMenu /> : null}
-        {panel?.t === "nokta" ? <NoktaFormu kayit={panel.kayit} /> : null}
-        {panel?.t === "satis" ? <SatisFormu kayit={panel.kayit} noktaId={panel.noktaId} /> : null}
-        {panel?.t === "tahsilat" ? <TahsilatFormu kayit={panel.kayit} noktaId={panel.noktaId} tutar={panel.tutar} /> : null}
-        {panel?.t === "gorusme" ? <GorusmeFormu kayit={panel.kayit} noktaId={panel.noktaId} /> : null}
-        {panel?.t === "urun" ? <UrunFormu kayit={panel.kayit} /> : null}
-        {panel?.t === "ayarlar" ? <Ayarlar cikis={cikis} yazdir={(t) => { setPanel(null); setYazdir({ t }); }} csv={csv} /> : null}
-        {panel?.t === "sifre" ? <SifreFormu /> : null}
+        {gorunenPanel?.t === "hizli" ? <HizliMenu /> : null}
+        {gorunenPanel?.t === "nokta" ? <NoktaFormu kayit={gorunenPanel.kayit} /> : null}
+        {gorunenPanel?.t === "satis" ? <SatisFormu kayit={gorunenPanel.kayit} noktaId={gorunenPanel.noktaId} /> : null}
+        {gorunenPanel?.t === "tahsilat" ? <TahsilatFormu kayit={gorunenPanel.kayit} noktaId={gorunenPanel.noktaId} tutar={gorunenPanel.tutar} /> : null}
+        {gorunenPanel?.t === "gorusme" ? <GorusmeFormu kayit={gorunenPanel.kayit} noktaId={gorunenPanel.noktaId} /> : null}
+        {gorunenPanel?.t === "urun" ? <UrunFormu kayit={gorunenPanel.kayit} /> : null}
+        {gorunenPanel?.t === "ayarlar" ? <Ayarlar cikis={cikis} yazdir={(t) => { setPanel(null); setYazdir({ t }); }} csv={csv} /> : null}
+        {gorunenPanel?.t === "sifre" ? <SifreFormu /> : null}
 
-        {bildirim ? <div className={`${s.bildirim} ${bildirim.hata ? s.bildirimHata : ""}`} role="status">{bildirim.m}</div> : null}
+        {bildirim ? <div key={bildirim.id} className={`${s.bildirim} ${bildirim.hata ? s.bildirimHata : ""}`} role="status">{bildirim.m}</div> : null}
       </div>
 
       {yazdir ? <YazdirmaSayfasi y={yazdir} veri={veri} cari={cari} bugun={bugun} /> : null}
