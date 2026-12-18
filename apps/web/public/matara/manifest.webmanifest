@@ -1,0 +1,18 @@
+{
+  "id": "/matara",
+  "name": "Matara · Saha defteri",
+  "short_name": "Matara",
+  "description": "Matara Wine Cellar saha defteri: noktalar, satışlar, tahsilatlar ve ajanda.",
+  "lang": "tr",
+  "start_url": "/matara",
+  "scope": "/matara",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f1ee",
+  "theme_color": "#5a1a2b",
+  "icons": [
+    { "src": "/matara/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/matara/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/matara/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
