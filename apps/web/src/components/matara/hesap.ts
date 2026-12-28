@@ -266,7 +266,8 @@ export function ajanda(veri: Veri, cari: Map<string, Cari>, bugun: string): Olay
   for (const n of veri.noktalar) {
     if (n.durum === "pasif") continue;
     if (n.tadim) olaylar.push({ anahtar: `t-${n.id}`, tur: "tadim", tarih: n.tadim, noktaId: n.id, baslik: n.ad, ayrinti: "Tadım planlandı", gecikti: false });
-    if (n.acilis) olaylar.push({ anahtar: `a-${n.id}`, tur: "acilis", tarih: n.acilis, noktaId: n.id, baslik: n.ad, ayrinti: "Sezon açılışı", gecikti: false });
+    // Zaten açık olan noktanın eski açılış tarihi ajandayı doldurmasın.
+    if (n.acilis && n.durum !== "acik" && n.durum !== "pesin") olaylar.push({ anahtar: `a-${n.id}`, tur: "acilis", tarih: n.acilis, noktaId: n.id, baslik: n.ad, ayrinti: "Sezon açılışı", gecikti: false });
   }
   for (const h of veri.hareketler) {
     if (h.tip === "satis") {

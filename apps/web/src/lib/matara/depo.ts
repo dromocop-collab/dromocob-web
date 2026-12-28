@@ -184,6 +184,31 @@ export async function kaydet(tur: Tur, ham: Record<string, unknown>) {
   return { ...kayit, id: ref.id };
 }
 
+/** Bir ya da daha çok noktanın durumunu (ve verildiyse sezon tarihlerini) değiştirir. Hepsi ya da hiçbiri. */
+export async function durumDegistir(ham: unknown[]) {
+  const db = adminDb();
+  const simdi = Date.now();
+  const batch = db.batch();
+  const sonuc: Record<string, unknown>[] = [];
+  for (const h of ham) {
+    const v = (h && typeof h === "object" ? h : {}) as Record<string, unknown>;
+    const id = yazi(v.id, 40);
+    if (!/^[\w-]+$/.test(id) || !DURUMLAR.some((d) => d.id === v.durum)) throw new Error("Geçersiz durum.");
+    const alan: Record<string, unknown> = { durum: v.durum, guncelleme: simdi };
+    if (v.odeme !== undefined) alan.odeme = v.odeme === "pesin" ? "pesin" : "vadeli";
+    for (const k of ["kapanis", "acilis", "tadim"]) if (v[k] !== undefined) alan[k] = tarih(v[k]);
+    batch.update(db.collection(KOLEKSIYON.nokta).doc(id), alan);
+    sonuc.push({ id, ...alan });
+  }
+  try {
+    await batch.commit();
+  } catch (e) {
+    if ((e as { code?: number }).code === 5) throw new Error("Nokta bulunamadı, sayfayı yenileyin.");
+    throw e;
+  }
+  return sonuc;
+}
+
 export async function sil(tur: Tur, id: string) {
   const db = adminDb();
   if (tur === "nokta") {

@@ -2674,6 +2674,195 @@ select.girdi {
   }
 }
 
+/* ── Açık/kapalı anahtarı ve toplu seçim ── */
+.noktaListe > li { display: grid; }
+.noktaAc {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 600 !important;
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Kartın tamamı ada dokunulmuş gibi çalışır; etiket ve anahtar bunun üstünde durur. */
+.noktaAc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+}
+.noktaAc:active { transform: none !important; }
+.noktaAc:focus-visible { outline: none; }
+.noktaAc:focus-visible::after { outline: 2px solid var(--vurgu); outline-offset: -2px; }
+.etiketBtn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+}
+.etiketBtn::after { content: ""; position: absolute; inset: -10px -4px; }
+.anahtar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  border: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: #8d8387;
+  transition: background-color 0.2s;
+}
+.anahtar::after { content: ""; position: absolute; inset: -9px -8px; }
+.anahtar i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(30, 21, 23, 0.3);
+  transition: transform 0.22s var(--e-cekmece);
+}
+.anahtarAcik { background: var(--yesil); }
+.anahtarAcik i { transform: translateX(20px); }
+.anahtarOrta { background: #c98a14; }
+.anahtarOrta i { transform: translateX(10px); }
+.anahtarBuyuk { width: 58px; height: 34px; }
+.anahtarBuyuk i { width: 28px; height: 28px; }
+.anahtarBuyuk.anahtarAcik i { transform: translateX(24px); }
+.anahtarBuyuk.anahtarOrta i { transform: translateX(12px); }
+.filtreSatir {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.filtreSatir > .filtreSerit { min-width: 0; }
+.secBtn {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--vurgu) !important;
+  white-space: nowrap;
+}
+.secKutu {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: inset 0 0 0 2px #b9afb2;
+}
+.secKutuDolu { background: var(--vurgu); color: #fff; box-shadow: none; }
+.noktaSecili { background: var(--vurgu-acik) !important; }
+/* Son kartlar sabit çubuğun altında kalmasın. */
+.secimde { padding-bottom: 130px; }
+.sezonUyari {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--r);
+  background: var(--yesil-acik);
+  color: var(--yesil);
+}
+.sezonUyari svg { flex: none; }
+.sezonUyari p { flex: 1; margin: 0; font-size: 14px; }
+.sezonUyari button {
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--yesil);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sezonKart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--yuzey);
+  box-shadow: var(--golge);
+}
+.sezonKart > div { flex: 1; min-width: 0; display: grid; }
+.sezonKart b { font-weight: 600; }
+.sezonKart span { font-size: 13px; color: var(--ikincil); }
+.topluCubuk {
+  position: fixed;
+  z-index: 32;
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--nav) + var(--alt-guvenli) + 10px);
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--murekkep);
+  color: #fff;
+  box-shadow: 0 16px 36px -12px rgba(24, 12, 16, 0.6);
+  animation: yuksel 0.24s var(--e-cik) backwards !important;
+}
+.topluUst { display: flex; align-items: center; gap: 4px; padding-left: 6px; }
+.topluUst b { flex: 1; font-weight: 600; }
+.topluUst button {
+  border: 0;
+  background: none;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 550;
+}
+.topluEylem { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 6px; }
+.topluEylem button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.topluEylem button:disabled { opacity: 0.45; cursor: default; }
+.topluEylem i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75); }
+@media (max-width: 519px) {
+  /* Dar ekranda ad iki satıra insin, etiket altına geçsin: anahtara yer kalsın. */
+  .noktaUst { flex-wrap: wrap; row-gap: 3px; }
+  .noktaAc { white-space: normal; }
+  .noktaAlt { flex-wrap: wrap; row-gap: 0; }
+  .notKirp { white-space: nowrap !important; max-width: 100%; }
+}
+@media (min-width: 960px) {
+  .filtreSatir { grid-template-columns: 1fr auto; align-items: center; }
+  .topluCubuk {
+    left: calc(50% + 124px);
+    right: auto;
+    width: 470px;
+    margin-left: -235px;
+    bottom: 24px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .yasCubuk i,
   .oranCubuk i,

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowLeftRight, CalendarDays, HandCoins, LayoutDashboard, Lock, Plus, RefreshCw, Settings, Store, Wine } from "lucide-react";
 import { EVRAK_DURUMLARI, YONTEMLER } from "@/lib/matara/tipler";
-import type { Durum, Tur, Veri } from "@/lib/matara/tipler";
+import type { Durum, DurumDegisim, Tur, Veri } from "@/lib/matara/tipler";
 import { MataraCtx, type Ctx, type Eylem, type Panel, type Yazdir } from "./baglam";
 import { Ajanda, Hareketler, NoktaDetay, Noktalar, Ozet, Urunler, durumAd, type Git } from "./ekranlar";
+import { DurumFormu } from "./durum";
 import { Alacak, EkstreFormu, EvrakFormu, type AlacakGorunum } from "./alacakEkran";
 import { YazdirmaSayfasi } from "./yazdir";
 import { Ayarlar, GorusmeFormu, HizliMenu, NoktaFormu, SatisFormu, SifreFormu, TahsilatFormu, UrunFormu } from "./formlar";
@@ -233,6 +234,32 @@ export default function MataraApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [istek, mesaj]);
 
+  // Durum anahtarı: istekler sırayla gider ki aynı noktaya peş peşe dokununca son dokunuş kalsın.
+  const veriRef = useRef<Veri | null>(null);
+  useEffect(() => {
+    veriRef.current = veri;
+  }, [veri]);
+  const durumSira = useRef<Promise<unknown>>(Promise.resolve());
+  const durumYap = useCallback(async function yap(d: DurumDegisim[], ileti: string, geriAlma = false): Promise<void> {
+    const onceki: DurumDegisim[] = [];
+    for (const x of d) {
+      const n = veriRef.current?.noktalar.find((y) => y.id === x.id);
+      if (n) onceki.push({ id: n.id, durum: n.durum, odeme: n.odeme, kapanis: n.kapanis, acilis: n.acilis, tadim: n.tadim });
+    }
+    const uygula = (liste: DurumDegisim[]) => {
+      const m = new Map(liste.map((x) => [x.id, x]));
+      const isle = (v: Veri | null) => (v ? { ...v, noktalar: v.noktalar.map((n) => (m.has(n.id) ? { ...n, ...m.get(n.id) } : n)) } : v);
+      veriRef.current = isle(veriRef.current);
+      setVeri(isle);
+    };
+    uygula(d);
+    mesaj(ileti, false, geriAlma ? undefined : { ad: "Geri al", fn: () => void yap(onceki, "Geri alındı.", true) });
+    const is = durumSira.current.then(() => istek({ islem: "durum", kayitlar: d }));
+    durumSira.current = is;
+    // Kaydedilemediyse ekran eski haline döner; o arada yeniden değiştirilen nokta ellenmez.
+    if (!(await is)) uygula(onceki.filter((o) => veriRef.current?.noktalar.find((n) => n.id === o.id)?.durum === d.find((x) => x.id === o.id)?.durum));
+  }, [istek, mesaj]);
+
   const cari = useMemo(() => (veri ? cariHesapla(veri.hareketler, bugun) : new Map()), [veri, bugun]);
 
   const noktaAc = useCallback((id: string | null) => {
@@ -300,7 +327,7 @@ export default function MataraApp() {
   }
 
   const gorunenPanel = panel ?? kapanan;
-  const ctx: Ctx = { veri, cari, bugun, kaydet, sil, ac: setPanel, noktaAc, mesaj, mesgul, kapaniyor: !panel && !!kapanan, yazdir: (y) => { setPanel(null); setYazdir(y); } };
+  const ctx: Ctx = { veri, cari, bugun, kaydet, sil, durumYap, ac: setPanel, noktaAc, mesaj, mesgul, kapaniyor: !panel && !!kapanan, yazdir: (y) => { setPanel(null); setYazdir(y); } };
   const secIndeks = nokta ? -1 : SEKMELER.findIndex((x) => x.id === sekme);
   const yenile = () => {
     if (yenileniyor) return;
@@ -384,6 +411,7 @@ export default function MataraApp() {
         {gorunenPanel?.t === "gorusme" ? <GorusmeFormu kayit={gorunenPanel.kayit} noktaId={gorunenPanel.noktaId} /> : null}
         {gorunenPanel?.t === "urun" ? <UrunFormu kayit={gorunenPanel.kayit} /> : null}
         {gorunenPanel?.t === "ekstre" ? <EkstreFormu noktaId={gorunenPanel.noktaId} /> : null}
+        {gorunenPanel?.t === "durum" ? <DurumFormu key={gorunenPanel.noktaId} noktaId={gorunenPanel.noktaId} /> : null}
         {gorunenPanel?.t === "evrak" ? <EvrakFormu key={gorunenPanel.kayit.id} kayit={gorunenPanel.kayit} /> : null}
         {gorunenPanel?.t === "ayarlar" ? <Ayarlar cikis={cikis} yazdir={(t) => { setPanel(null); setYazdir({ t }); }} csv={csv} /> : null}
         {gorunenPanel?.t === "sifre" ? <SifreFormu /> : null}

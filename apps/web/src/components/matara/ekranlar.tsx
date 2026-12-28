@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle, Ban, Banknote, CalendarDays, Check, CircleCheck, ChevronLeft, ChevronRight, FileText, HandCoins, MapPin, MessageCircle, NotebookPen,
+  AlertTriangle, Ban, Banknote, CalendarDays, Check, CircleCheck, ChevronLeft, ChevronRight, FileText, HandCoins, ListChecks, MapPin, MessageCircle, NotebookPen,
   Pencil, Phone, Plus, Printer, Receipt, ScrollText, Search, Store, TrendingUp, Wallet, Wine,
 } from "lucide-react";
 import { DURUMLAR } from "@/lib/matara/tipler";
@@ -12,6 +12,7 @@ import { MahzenDesen } from "./desen";
 import { useSayac } from "./hareket";
 import { BOS_CARI, OLAY_AD, RISK_AD, RISK_SIRA, ajanda, ara, ayAdi, ekstre, evrakDurumu, evrakMi, gecerliTahsilat, gunEkle, gunFarki, goreceli, tarihYaz, tl, tlKisa, type Cari, type Olay } from "./hesap";
 import { acikSatislar, telLink, waLink, yontemAd } from "./alacak";
+import { DurumAnahtari, SezonKart, TopluCubuk, acikDurum, acilisYazi, calisiyorMu } from "./durum";
 import { EvrakEtiket, HatirlatBtn, Rapor, RiskEtiket, YasOzet, type AlacakGorunum } from "./alacakEkran";
 import s from "./matara.module.css";
 
@@ -243,10 +244,24 @@ function OlayListe({ olaylar }: { olaylar: Olay[] }) {
 }
 
 // ── Noktalar ──
-type Siralama = "no" | "ad" | "bakiye" | "risk";
+type Siralama = "no" | "durum" | "ad" | "bakiye" | "risk";
+
+const DURUM_SIRA = Object.fromEntries(["acik", "pesin", "gorusulecek", "kapali", "pasif"].map((d, i) => [d, i])) as Record<Durum, number>;
 
 export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum: (d: Durum | "hepsi") => void }) {
-  const { veri, cari, noktaAc, ac, bugun } = useMatara();
+  const { veri, cari, noktaAc, ac, bugun, durumYap } = useMatara();
+  // Seçim modu: null kapalı. Toplu aç/kapat için.
+  const [secim, setSecim] = useState<Set<string> | null>(null);
+  const sec = (id: string) => setSecim((o) => {
+    const y = new Set(o);
+    if (!y.delete(id)) y.add(id);
+    return y;
+  });
+  // Süzgeç açıldığı andaki üyeler: anahtarla durumu değişen kart parmağın altından kaymasın,
+  // süzgeç değişene kadar yerinde kalsın.
+  const [uyeler, setUyeler] = useState(() => ({ durum, idler: new Set(veri.noktalar.filter((n) => n.durum === durum).map((n) => n.id)) }));
+  if (uyeler.durum !== durum) setUyeler({ durum, idler: new Set(veri.noktalar.filter((n) => n.durum === durum).map((n) => n.id)) });
+  const acilacak = veri.noktalar.filter((n) => n.durum === "kapali" && n.acilis && n.acilis <= bugun);
   const [q, setQ] = useState("");
   const [bolge, setBolge] = useState("");
   const [sira, setSira] = useState<Siralama>("no");
@@ -255,16 +270,17 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
   const liste = useMemo(() => {
     const aq = ara(q.trim());
     return veri.noktalar
-      .filter((n) => (durum === "hepsi" ? n.durum !== "pasif" : n.durum === durum))
+      .filter((n) => (durum === "hepsi" ? n.durum !== "pasif" : n.durum === durum || uyeler.idler.has(n.id)))
       .filter((n) => !bolge || n.bolge === bolge)
       .filter((n) => !aq || ara(`${n.ad} ${n.bolge} ${n.yetkili} ${n.no}`).includes(aq))
       .sort((a, b) =>
-        sira === "ad" ? a.ad.localeCompare(b.ad, "tr")
+        sira === "durum" ? DURUM_SIRA[a.durum] - DURUM_SIRA[b.durum] || a.no - b.no
+          : sira === "ad" ? a.ad.localeCompare(b.ad, "tr")
           : sira === "bakiye" ? (cari.get(b.id)?.bakiye || 0) - (cari.get(a.id)?.bakiye || 0)
           : sira === "risk" ? RISK_SIRA[(cari.get(b.id) || BOS_CARI).risk as Cari["risk"]] - RISK_SIRA[(cari.get(a.id) || BOS_CARI).risk as Cari["risk"]] || (cari.get(b.id)?.geciken || 0) - (cari.get(a.id)?.geciken || 0)
           : a.no - b.no
       );
-  }, [veri.noktalar, durum, bolge, q, sira, cari]);
+  }, [veri.noktalar, durum, uyeler, bolge, q, sira, cari]);
 
   return (
     <div className={s.ekran}>
@@ -279,11 +295,13 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
         </select>
         <select className={s.kucukSec} value={sira} onChange={(e) => setSira(e.target.value as Siralama)} aria-label="Sıralama">
           <option value="no">Sıra no</option>
+          <option value="durum">Açık olanlar önce</option>
           <option value="ad">Ada göre</option>
           <option value="bakiye">Bakiyeye göre</option>
           <option value="risk">Riske göre</option>
         </select>
       </div>
+      <div className={s.filtreSatir}>
       <div className={s.filtreSerit} role="tablist">
         {[{ id: "hepsi" as const, kisa: "Hepsi" }, ...DURUMLAR].map((d) => {
           const n = d.id === "hepsi" ? veri.noktalar.filter((x) => x.durum !== "pasif").length : veri.noktalar.filter((x) => x.durum === d.id).length;
@@ -295,36 +313,50 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
           );
         })}
       </div>
+      <button type="button" className={s.secBtn} aria-pressed={!!secim} onClick={() => setSecim(secim ? null : new Set())}><ListChecks size={17} /> {secim ? "Vazgeç" : "Toplu seç"}</button>
+      </div>
+
+      {acilacak.length && !secim ? (
+        <div className={s.sezonUyari}>
+          <CalendarDays size={18} />
+          <p><b>{acilacak.length === 1 ? acilacak[0].ad : `${acilacak.length} nokta`}</b> için açılış tarihi geldi.</p>
+          <button type="button" onClick={() => void durumYap(acilacak.map((n) => ({ id: n.id, durum: acikDurum(n) })), acilacak.length === 1 ? `${acilacak[0].ad} açıldı.` : `${acilacak.length} nokta açıldı.`)}>{acilacak.length === 1 ? "Aç" : "Hepsini aç"}</button>
+        </div>
+      ) : null}
 
       {liste.length ? (
-        <ul className={s.noktaListe}>
+        <ul className={`${s.noktaListe} ${secim ? s.secimde : ""}`}>
           {liste.map((n) => {
             const c = cari.get(n.id) || BOS_CARI;
-            const sonraki = [n.tadim && { t: n.tadim, a: "Tadım" }, n.acilis && { t: n.acilis, a: "Açılış" }]
+            const sonraki = [n.tadim && { t: n.tadim, a: "Tadım" }, n.acilis && !calisiyorMu(n.durum) && { t: n.acilis, a: "Açılış" }]
               .filter((x): x is { t: string; a: string } => !!x && x.t >= bugun)
               .sort((a, b) => a.t.localeCompare(b.t))[0];
             return (
               <li key={n.id}>
-                <button type="button" className={`${s.noktaKart} ${s[`k_${n.durum}`] || ""}`} onClick={() => noktaAc(n.id)}>
-                  <span className={s.noktaNo}>{n.no}</span>
-                  <span className={s.noktaGovde}>
-                    <span className={s.noktaUst}>
-                      <b>{n.ad}</b>
-                      <DurumEtiket d={n.durum} />
-                    </span>
-                    <span className={s.noktaAlt}>
+                <div className={`${s.noktaKart} ${s[`k_${n.durum}`] || ""} ${secim?.has(n.id) ? s.noktaSecili : ""}`}>
+                  {secim ? <span className={`${s.secKutu} ${secim.has(n.id) ? s.secKutuDolu : ""}`} aria-hidden>{secim.has(n.id) ? <Check size={16} /> : null}</span> : <span className={s.noktaNo}>{n.no}</span>}
+                  <div className={s.noktaGovde}>
+                    <div className={s.noktaUst}>
+                      <button type="button" className={s.noktaAc} aria-pressed={secim ? secim.has(n.id) : undefined} onClick={() => (secim ? sec(n.id) : noktaAc(n.id))}>{n.ad}</button>
+                      {secim ? <DurumEtiket d={n.durum} /> : (
+                        <button type="button" className={`${s.etiket} ${s.etiketBtn} ${s[`d_${n.durum}`]}`} onClick={() => ac({ t: "durum", noktaId: n.id })} aria-label={`${n.ad} durumu: ${durumAd(n.durum)}. Değiştir`}>{durumAd(n.durum)}</button>
+                      )}
+                    </div>
+                    <div className={s.noktaAlt}>
                       {n.bolge ? <span><MapPin size={13} /> {n.bolge}</span> : null}
                       {sonraki ? <span><CalendarDays size={13} /> {sonraki.a} {tarihYaz(sonraki.t)}</span> : null}
+                      {n.durum === "kapali" && n.acilis && sonraki?.a !== "Açılış" ? <span>{n.acilis > bugun ? `Açılışa ${acilisYazi(n.acilis, bugun)}` : "Açılış tarihi geldi"}</span> : null}
                       {n.not && !sonraki ? <span className={s.notKirp}>{n.not}</span> : null}
-                    </span>
-                  </span>
+                    </div>
+                  </div>
                   {c.bakiye ? (
                     <span className={s.noktaBakiye}>
                       <b className={c.geciken ? s.kirmizi : ""}>{tl(c.bakiye)}</b>
                       <small>{c.geciken ? "vadesi geçti" : "bakiye"}</small>
                     </span>
                   ) : null}
-                </button>
+                  {secim ? null : <DurumAnahtari n={n} />}
+                </div>
               </li>
             );
           })}
@@ -335,6 +367,14 @@ export function Noktalar({ durum, setDurum }: { durum: Durum | "hepsi"; setDurum
           <button type="button" className={s.ikinciBtn} onClick={() => ac({ t: "nokta" })}><Plus size={17} /> Yeni nokta</button>
         </div>
       )}
+      {secim ? (
+        <TopluCubuk
+          secili={veri.noktalar.filter((n) => secim.has(n.id))}
+          hepsiSecili={liste.length > 0 && liste.every((n) => secim.has(n.id))}
+          tumu={() => setSecim(liste.every((n) => secim.has(n.id)) ? new Set() : new Set([...secim, ...liste.map((n) => n.id)]))}
+          kapat={() => setSecim(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -403,6 +443,8 @@ export function NoktaDetay({ id }: { id: string }) {
           <button type="button" className={s.eylem} onClick={() => ac({ t: "tahsilat", noktaId: n.id, tutar: c.bakiye > 0 ? c.bakiye : undefined })}><HandCoins size={19} /> Tahsilat</button>
           <button type="button" className={s.eylem} onClick={() => ac({ t: "gorusme", noktaId: n.id })}><NotebookPen size={19} /> Not</button>
         </div>
+
+        <SezonKart n={n} />
 
         <div className={s.bakiyeKart}>
           <MahzenDesen />

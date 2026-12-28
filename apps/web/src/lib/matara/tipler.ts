@@ -52,6 +52,9 @@ export type Nokta = {
   guncelleme: number;
 };
 
+/** Hızlı durum değişikliği: yalnız verilen alanlar yazılır, noktanın kalanı ellenmez. */
+export type DurumDegisim = { id: string; durum: Durum } & Partial<Pick<Nokta, "odeme" | "kapanis" | "acilis" | "tadim">>;
+
 export type Urun = {
   id: string;
   ad: string;

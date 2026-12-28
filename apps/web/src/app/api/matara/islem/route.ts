@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { oturumGecerli, sifreAyarla, sifreKontrol, CEREZ, oturumUret } from "@/lib/matara/guvenlik";
-import { kaydet, sil, TURLER } from "@/lib/matara/depo";
+import { durumDegistir, kaydet, sil, TURLER } from "@/lib/matara/depo";
 import type { Tur } from "@/lib/matara/tipler";
 
 export const runtime = "nodejs";
@@ -11,6 +11,7 @@ const hata = (mesaj: string, status = 400) => NextResponse.json({ ok: false, hat
 
 type Istek =
   | { islem: "kaydet"; tur: Tur; kayit: Record<string, unknown> }
+  | { islem: "durum"; kayitlar: unknown[] }
   | { islem: "sil"; tur: Tur; id: string }
   | { islem: "sifre"; eski: string; yeni: string };
 
@@ -34,6 +35,10 @@ export async function POST(req: NextRequest) {
         httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: 30 * 86_400,
       });
       return res;
+    }
+    if (body.islem === "durum") {
+      if (!Array.isArray(body.kayitlar) || !body.kayitlar.length || body.kayitlar.length > 400) return hata("Nokta seçilmedi.");
+      return NextResponse.json({ ok: true, kayitlar: await durumDegistir(body.kayitlar) }, { headers: h });
     }
     if (!TURLER.includes(body.tur)) return hata("Bilinmeyen kayıt türü.");
     if (body.islem === "kaydet") {

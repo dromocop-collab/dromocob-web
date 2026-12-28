@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import type { Gorusme, Hareket, Nokta, Tur, Urun, Veri } from "@/lib/matara/tipler";
+import type { DurumDegisim, Gorusme, Hareket, Nokta, Tur, Urun, Veri } from "@/lib/matara/tipler";
 import type { Cari } from "./hesap";
 import s from "./matara.module.css";
 
@@ -22,6 +22,7 @@ export type Panel =
   | { t: "gorusme"; kayit?: Gorusme; noktaId?: string }
   | { t: "urun"; kayit?: Urun }
   | { t: "ekstre"; noktaId: string }
+  | { t: "durum"; noktaId: string }
   | { t: "evrak"; kayit: Hareket }
   | { t: "hizli" }
   | { t: "ayarlar" }
@@ -33,6 +34,8 @@ export type Ctx = {
   bugun: string;
   kaydet: <T>(tur: Tur, kayit: Record<string, unknown>) => Promise<T | null>;
   sil: (tur: Tur, id: string) => Promise<boolean>;
+  /** Ekranda hemen değişir, arkada kaydeder; bildirimde "Geri al" çıkar. */
+  durumYap: (d: DurumDegisim[], ileti: string) => Promise<void>;
   ac: (p: Panel | null) => void;
   noktaAc: (id: string | null) => void;
   mesaj: (m: string, hata?: boolean, eylem?: Eylem) => void;
