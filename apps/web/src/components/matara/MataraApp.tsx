@@ -6,6 +6,7 @@ import { EVRAK_DURUMLARI, YONTEMLER } from "@/lib/matara/tipler";
 import type { Durum, DurumDegisim, Tur, Veri } from "@/lib/matara/tipler";
 import { MataraCtx, type Ctx, type Eylem, type Panel, type Yazdir } from "./baglam";
 import { Ajanda, Hareketler, NoktaDetay, Noktalar, Ozet, Urunler, durumAd, type Git } from "./ekranlar";
+import { ACILDI_OLAY, bakimBildir } from "./bakim";
 import { DurumFormu } from "./durum";
 import { Alacak, EkstreFormu, EvrakFormu, type AlacakGorunum } from "./alacakEkran";
 import { YazdirmaSayfasi } from "./yazdir";
@@ -37,7 +38,8 @@ function Giris({ tamam }: { tamam: () => void }) {
     setBekle(true);
     setHata("");
     const r = await fetch("/api/matara/giris", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sifre, hatirla }) }).catch(() => null);
-    const j = r ? ((await r.json().catch(() => ({}))) as { ok?: boolean; hata?: string }) : { hata: "Bağlantı yok." };
+    const j = r ? ((await r.json().catch(() => ({}))) as { ok?: boolean; hata?: string; bakim?: string }) : { hata: "Bağlantı yok.", bakim: undefined };
+    if (j.bakim) bakimBildir(j.bakim);
     setBekle(false);
     if (j.ok) tamam();
     else {
@@ -131,7 +133,8 @@ export default function MataraApp() {
     const r = await fetch("/api/matara/veri", { cache: "no-store" }).catch(() => null);
     if (!r) return setHata("Bağlantı yok. İnternetini kontrol edip yenile.");
     if (r.status === 401) return setOturum(false);
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; veri?: Veri; hata?: string };
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; veri?: Veri; hata?: string; bakim?: string };
+    if (j.bakim) return bakimBildir(j.bakim);
     if (!j.ok || !j.veri) return setHata(j.hata || "Veriler okunamadı.");
     setOturum(true);
     setVeri(j.veri);
@@ -141,6 +144,9 @@ export default function MataraApp() {
     // İlk açılışta oturum ve veri tek istekte.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void yukle();
+    const acildi = () => void yukle();
+    window.addEventListener(ACILDI_OLAY, acildi);
+    return () => window.removeEventListener(ACILDI_OLAY, acildi);
   }, [yukle]);
 
   useEffect(() => {
@@ -186,7 +192,8 @@ export default function MataraApp() {
         setOturum(false);
         return null;
       }
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; hata?: string; kayit?: unknown };
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; hata?: string; kayit?: unknown; bakim?: string };
+      if (j.bakim) bakimBildir(j.bakim);
       if (!j.ok) {
         mesaj(j.hata || "Kaydedilemedi.", true);
         return null;

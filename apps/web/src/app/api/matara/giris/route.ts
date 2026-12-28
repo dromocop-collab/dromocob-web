@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CEREZ, denemeleriSifirla, hataliDeneme, kilitKalan, oturumGecerli, oturumUret, sifreKontrol } from "@/lib/matara/guvenlik";
+import { bakimYaniti, CEREZ, denemeleriSifirla, hataliDeneme, kilitKalan, oturumGecerli, oturumUret, sifreKontrol } from "@/lib/matara/guvenlik";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +14,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const bakim = await bakimYaniti();
+    if (bakim) return bakim;
     const kalan = await kilitKalan(req);
     if (kalan) return yanit({ ok: false, hata: `Çok fazla hatalı deneme. ${Math.ceil(kalan / 60)} dakika sonra tekrar deneyin.` }, 429);
 

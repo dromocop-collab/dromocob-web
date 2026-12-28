@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { BakimKapisi } from "@/components/matara/bakim";
 import MataraApp from "@/components/matara/MataraApp";
 
 // Matara Wine Cellar saha defteri: şifreli, site yönetiminden bağımsız. Arama motorlarına kapalı.
@@ -35,5 +36,5 @@ export const viewport: Viewport = {
 };
 
 export default function Page() {
-  return <MataraApp />;
+  return <BakimKapisi><MataraApp /></BakimKapisi>;
 }

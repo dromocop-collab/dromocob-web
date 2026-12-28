@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { oturumGecerli, sifreAyarla, sifreKontrol, CEREZ, oturumUret } from "@/lib/matara/guvenlik";
+import { bakimYaniti, oturumGecerli, sifreAyarla, sifreKontrol, CEREZ, oturumUret } from "@/lib/matara/guvenlik";
 import { durumDegistir, kaydet, sil, TURLER } from "@/lib/matara/depo";
 import type { Tur } from "@/lib/matara/tipler";
 
@@ -16,6 +16,8 @@ type Istek =
   | { islem: "sifre"; eski: string; yeni: string };
 
 export async function POST(req: NextRequest) {
+  const bakim = await bakimYaniti();
+  if (bakim) return bakim;
   if (!(await oturumGecerli(req))) return hata("Oturum süresi doldu, yeniden giriş yapın.", 401);
   // Çerez sameSite=strict; ayrıca JSON zorunlu (başka siteden form ile gönderilemez).
   if (!(req.headers.get("content-type") || "").includes("application/json")) return hata("Geçersiz istek.", 415);

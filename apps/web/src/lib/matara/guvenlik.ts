@@ -1,6 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { adminDb } from "@/lib/firebase.admin";
 
 // Matara paneli site yönetiminden bağımsızdır: tek şifre, imzalı httpOnly çerez.
@@ -17,7 +17,15 @@ type Ayar = {
   surum?: number;
   anahtar?: string;
   tohum?: boolean;
+  erisim?: Erisim;
+  erisimZaman?: number;
+  kontrolSirri?: string;
+  kontrolSiteId?: string;
 };
+
+/** Yankare admininden yönetilen erişim (Site Control Center ile aynı adlar). */
+export type Erisim = "active" | "maintenance" | "disabled";
+export const ERISIMLER: Erisim[] = ["active", "maintenance", "disabled"];
 
 const ayarRef = () => adminDb().collection("matara").doc("ayar");
 
@@ -33,6 +41,38 @@ export async function ayarOku(taze = false): Promise<Ayar> {
 
 export function ayarOnbellegiSil() {
   onbellek = null;
+}
+
+export async function erisimDurumu(): Promise<Erisim> {
+  const e = (await ayarOku()).erisim;
+  return e && ERISIMLER.includes(e) ? e : "active";
+}
+
+/** Bakımda ya da kapalıysa verilecek 503 yanıtı; açıksa null. */
+export async function bakimYaniti() {
+  const erisim = await erisimDurumu();
+  if (erisim === "active") return null;
+  return NextResponse.json(
+    { ok: false, bakim: erisim, hata: erisim === "maintenance" ? "Panel bakımda, kaydedilmedi. Bakım bitince tekrar dene." : "Panel şu an kapalı." },
+    { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } }
+  );
+}
+
+export async function kontrolBilgisi() {
+  const a = await ayarOku(true);
+  return { sir: a.kontrolSirri || "", siteId: a.kontrolSiteId || "" };
+}
+
+/** Yalnız son komuttan yeni olanı yazar; değilse false. */
+export async function erisimYaz(erisim: Erisim, zaman: number) {
+  const yazildi = await adminDb().runTransaction(async (t) => {
+    const a = ((await t.get(ayarRef())).data() as Ayar) || {};
+    if ((a.erisimZaman || 0) >= zaman) return false;
+    t.set(ayarRef(), { erisim, erisimZaman: zaman }, { merge: true });
+    return true;
+  });
+  ayarOnbellegiSil();
+  return yazildi;
 }
 
 function ozet(sifre: string, salt: string) {

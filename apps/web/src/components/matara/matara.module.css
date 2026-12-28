@@ -2863,6 +2863,21 @@ select.girdi {
   }
 }
 
+/* Bakım ekranı: açık form ve bildirimin de üstünde. */
+.bakim {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow-y: auto;
+}
+.bakimYazi {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--ikincil);
+}
+.bakimYazi svg { flex: none; margin-top: 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   .yasCubuk i,
   .oranCubuk i,
