@@ -8,6 +8,7 @@ import { getTrackingSettings } from "@/lib/trackingSettings.server";
 import CookieConsent from "@/components/CookieConsent";
 import MetaPixelRouteEvents from "@/components/meta/MetaPixelRouteEvents";
 import PublicFloatingLayer from "@/components/PublicFloatingLayer";
+import { Yilbasi } from "../yilbasi";
 
 // ISR (60 sn): sayfalar kişiye özel değil (oturum/sepet yok; Firestore'dan yalnız SEO/izleme/kontrol ayarı okunur).
 // force-dynamic her yanıtı "private, no-store" yapıyor, App Hosting CDN'i hiçbir sayfayı önbelleğe alamıyordu (TTFB ~1 sn).
@@ -340,6 +341,7 @@ export default async function RootLayout({
         </ControlGate>
 
         <CookieConsent />
+        <Yilbasi />
       </body>
     </html>
   );
