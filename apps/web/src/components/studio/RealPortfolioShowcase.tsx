@@ -7,7 +7,7 @@ import s from "./RealPortfolioShowcase.module.css";
 export default function RealPortfolioShowcase({ full = false }: { full?: boolean }) {
   const projects = full ? realPortfolio : realPortfolio.slice(0, 6);
   return <section className={`${s.section} ${full ? s.full : ""}`} id="gercek-projeler">
-    <div className={s.orb}/><header><div><span><Sparkles/> CANLIYA ALINMIŞ ÜRÜNLER</span><h2>Örnek değil.<br/><em>Gerçekten çalışan sistemler.</em></h2></div><p>Cihat Erdem Studio ve Dromocob tarafından tasarlanan; gerçek markalar, kullanıcılar ve operasyonlar için yayına alınmış web ve mobil ürünler.</p></header>
+    <div className={s.orb}/><header><div><span><Sparkles/> CANLIYA ALINMIŞ ÜRÜNLER</span><h1>Örnek değil.<br/><em>Gerçekten çalışan sistemler.</em></h1></div><p>Cihat Erdem Studio ve Dromocob tarafından tasarlanan; gerçek markalar, kullanıcılar ve operasyonlar için yayına alınmış web ve mobil ürünler.</p></header>
     <div className={s.metrics}><span><b>{realPortfolio.length}</b> seçilmiş ürün</span><span><b>Web · iOS · SaaS</b> tek ürün yaklaşımı</span><span><b><i/> CANLI</b> gerçek kullanım</span></div>
     <div className={s.grid}>{projects.map((project,index)=><article key={project.slug} className={s.card} style={{"--accent":project.accent} as React.CSSProperties}>
       <div className={s.visual}><Image src={project.image} alt={`${project.name} ${project.kind} projesi`} fill sizes="(max-width:760px) 100vw, (max-width:1100px) 50vw, 33vw"/><i/><span>{String(index+1).padStart(2,"0")}</span><b>{project.kind}</b></div>
